@@ -29,7 +29,7 @@
     "build": "node -e \"require('fs').rmSync('dist-electron',{recursive:true,force:true})\" && vite build && tsc -p tsconfig.electron.json",
     "start": "npm run build && electron .",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "test": "node -e \"require('fs').rmSync('dist-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js",
+    "test": "node -e \"require('fs').rmSync('dist-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node -e \"const fs=require('fs'),cp=require('child_process');const files=fs.readdirSync('dist-test/tests').filter(f=>f.endsWith('.test.js')).map(f=>'dist-test/tests/'+f);cp.execFileSync(process.execPath,['--test',...files],{stdio:'inherit'})\"",
     "package:win": "npm run build && electron-builder --win",
     "package:win:dir": "npm run build && electron-builder --win --dir"
   },
@@ -53,11 +53,15 @@
       ]
     },
     "nsis": {
+      "artifactName": "Hydro-Buddy-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Hydro-Buddy-Portable-${version}.${ext}"
     }
   },
   "devDependencies": {
