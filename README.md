@@ -1,41 +1,217 @@
+<div align="center">
+
+<img src="build/icon.png" alt="Hydro-Buddy Icon" width="92" height="92" />
+
 # Hydro-Buddy
 
-Smart **Windows** desktop hydration reminder built with Electron, Vite, TypeScript, and Three.js.
+**A silent-first Windows desktop hydration companion with a real-time 3D crystal water glass overlay, midnight-centered sleep protection, and 100% offline storage.**
 
-## Platform Support
+[![Windows](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0284C7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest)
+[![Electron](https://img.shields.io/badge/Electron-45.6.0-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-3D%20Glass-0EA5E9?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![Offline](https://img.shields.io/badge/Network-100%25%20Offline-10B981?style=for-the-badge)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy#-100-offline--privacy-architecture)
+[![CI](https://img.shields.io/github/actions/workflow/status/kamepalliakhilesh-cpu/Hydro-Buddy/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
 
-- **Target OS:** Windows 10 / Windows 11 (`nsis` installer and `portable` builds, Win32 foreground fullscreen detection via `electron/win32.ts`, Windows startup integration).
-- Non-Windows platforms can run unit tests and TypeScript checks, while fullscreen window detection defaults to `false` outside Windows.
+<p>
+  <a href="#-live-demos">Live Demos</a> •
+  <a href="#-theme--view-gallery">Screenshots</a> •
+  <a href="#-why-hydro-buddy">Features</a> •
+  <a href="#-100-offline--privacy-architecture">Privacy & Offline</a> •
+  <a href="#-download--install">Download</a> •
+  <a href="#-build-from-source">Build</a>
+</p>
 
-## Architecture Notes
+</div>
 
-- **Main process (`electron/`):** Manages the scheduling loop (wall-clock aligned `setTimeout` + `powerMonitor` wake handling), Win32 fullscreen deferral/pausing, atomic JSON persistence with `.bak` recovery and bounded logging (`hydro-buddy.log`), system tray menu/icon, and IPC validation (`electron/validation.ts`).
-- **Preload (`electron/preload.ts`):** Exposes a strict `contextBridge` API (`window.hydroApi`) with `contextIsolation: true` and `nodeIntegration: false`.
-- **Dashboard & Overlay (`src/`, `index.html`, `overlay.html`):** Offline Bento UI styled with a standalone CSS utility stylesheet (`src/utilities.css` + `src/dashboard.css`, no runtime Tailwind plugin required) and a transparent Three.js glass overlay (`src/mascot3d.ts`).
+---
 
-## Scripts
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="58%">
+        <img src="docs/assets/hydration-flow.gif" alt="Hydro-Buddy Dashboard Hydration Flow and Confetti Celebration" width="100%" />
+        <br />
+        <sub><b>Interactive Bento Dashboard</b> — dual-wave hydration tank, quick logging, goal confetti, and instant Light/Dark themes</sub>
+      </td>
+      <td align="center" width="42%">
+        <img src="docs/assets/overlay-3d-glass.gif" alt="Hydro-Buddy 3D Crystal Water Glass Reminder Overlay" width="100%" />
+        <br />
+        <sub><b>3D Crystal Water Glass Overlay</b> — drops over your workspace, pours ice-cold water, and lets you log, snooze, or dismiss in one click</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
+## ✨ Why Hydro-Buddy?
+
+Most desktop reminder apps blast jarring notification sounds, pull remote fonts/telemetry, or pop banners right over full-screen games and presentations. **Hydro-Buddy** stays calm, tactile, and completely self-contained on your PC:
+
+- **Silent Visual 3D Reminder Overlay:** A transparent Three.js glass (`water_glass.glb`) drops onto the bottom-right corner of your active monitor with an optional gentle Web Audio chime.
+- **Fullscreen-Aware Deferral:** Detects Win32 foreground fullscreen apps (including borderless maximized games/video players) via [`electron/win32.ts`](electron/win32.ts), pauses reminders cleanly, and resumes right when you exit fullscreen.
+- **Midnight-Centered Sleep Protection:** Drag Moon/Sun handles across a `6 PM → 12 AM → 6 AM → 12 PM → 6 PM` timeline, tap `-15m`/`+15m` nudges, or use the Sleep Schedule Editor modal so nights stay undisturbed.
+- **Zero Account, Zero Telemetry, Zero Internet:** Runs 100% locally with strict CSP + Chromium request blocking and atomic JSON persistence (`hydro-buddy.json` + automatic `.bak` recovery).
+
+---
+
+## 🎬 Live Demos
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4 align="center">🌙 Sleep Hours Adjuster & Editor Modal</h4>
+      <img src="docs/assets/sleep-adjuster.gif" alt="Interactive Sleep Hours Adjuster and Modal Editor Demo" width="100%" />
+      <p>
+        <sub>Switch between <b>Early Bird</b>, <b>Standard</b>, and <b>Night Owl</b> presets, drag handles directly on the midnight-centered timeline, nudge by <code>±15m</code>, or fine-tune hour/minute/AM-PM steppers inside the editor modal.</sub>
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h4 align="center">👋 First-Install Welcome Experience</h4>
+      <img src="docs/assets/onboarding-demo.gif" alt="First-Run 4-Step Welcome Onboarding Flow" width="100%" />
+      <p>
+        <sub>Shown <b>only once right after installation</b> to personalize your name, daily goal (with an interactive kg/lb body-weight calculator), wake/sleep window, and nudge interval — then saves directly to local storage.</sub>
+      </p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🖼️ Theme & View Gallery
+
+<div align="center">
+  <table>
+    <tr>
+      <th width="50%">Porcelain Light Mode</th>
+      <th width="50%">Onyx Dark Mode</th>
+    </tr>
+    <tr>
+      <td><img src="docs/assets/dashboard-light.png" alt="Hydro-Buddy Today Dashboard in Porcelain Light Mode" width="100%" /></td>
+      <td><img src="docs/assets/dashboard-dark.png" alt="Hydro-Buddy Today Dashboard in Onyx Dark Mode" width="100%" /></td>
+    </tr>
+  </table>
+</div>
+
+<details>
+<summary><b>📊 Click to inspect Reminders Studio &amp; 7-Day Insights Views</b></summary>
+<br />
+<table>
+  <tr>
+    <th width="50%">Reminders Studio (Interval, Sleep Timeline, Schedule Slots)</th>
+    <th width="50%">7-Day Insights &amp; Daily Goal Configuration</th>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/reminders-studio.png" alt="Hydro-Buddy Reminders Studio View" width="100%" /></td>
+    <td><img src="docs/assets/insights-dark.png" alt="Hydro-Buddy Insights and Profile Settings in Dark Mode" width="100%" /></td>
+  </tr>
+</table>
+</details>
+
+---
+
+## 🔒 100% Offline & Privacy Architecture
+
+<details>
+<summary><b>Click to expand how Hydro-Buddy enforces strict offline isolation &amp; data safety</b></summary>
+
+1. **No External Assets or CDNs:** All fonts/styles (`src/utilities.css`, `src/dashboard.css`, `src/overlay.css`), inline SVG iconography, WebGL shaders, and [`public/models/water_glass.glb`](public/models/water_glass.glb) are bundled offline inside `app.asar`.
+2. **Engine-Level Offline Request Guard ([`electron/main.ts`](electron/main.ts)):**
+   - `session.defaultSession.setPermissionRequestHandler` denies all permission requests.
+   - `session.defaultSession.webRequest.onBeforeRequest` cancels every outbound request that is not local `file://`, `data:`, `blob:`, or `devtools://` in packaged builds.
+   - `hardenWebContents` blocks `window.open()` popups and external `will-navigate` transitions while keeping `contextIsolation: true` and `nodeIntegration: false`.
+3. **Resilient Atomic Persistence ([`electron/persistence.ts`](electron/persistence.ts)):**
+   - Saves write atomically to a `.tmp` file (`fsync`) and rename over `hydro-buddy.json` while keeping a verified `.bak` snapshot.
+   - Corrupted files are preserved alongside `.corrupt-*` forensic copies rather than silently wiped, and users can export/import full JSON backups anytime from **Insights → Backup & Restore**.
+
+</details>
+
+---
+
+## ⌨️ Controls, Tray & Smart Scheduling
+
+<details>
+<summary><b>Click to explore system tray controls, keyboard shortcuts, and scheduling rules</b></summary>
+
+- **System Tray Controls:** Double-click the tray icon to bring up the dashboard, or right-click for **Trigger Reminder Now**, Snooze presets (`5m`, `10m`, `15m`, `30m`), and **Quit**.
+- **Reminder Interval Engine:** Choose presets (`15m`, `30m`, `45m`, `60m`, `90m`) or dial any value between `1` and `240` minutes using the press-and-hold steppers, slider, or numeric box.
+- **Day & Slot Control:** Toggle active days of the week (`M`–`S`), mute individual upcoming time slots in one click, or add custom reminders via the 12-hour picker.
+- **Sleep / Wake Recovery:** Uses `powerMonitor` (`resume` / `unlock-screen`) plus wall-clock drift checks so waking your PC surfaces due slots safely.
+- **Keyboard Shortcuts:**
+  - <kbd>Enter</kbd> submits a custom intake volume when the custom box is open.
+  - <kbd>Esc</kbd> closes the Sleep Schedule Editor modal, custom intake box, custom reminder time popover, or inline reset confirmation.
+
+</details>
+
+---
+
+## 📥 Download & Install
+
+Head to the [**Latest GitHub Release**](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest) to download Hydro-Buddy for **Windows 10 / Windows 11 (x64)**:
+
+| Package | File | Best For |
+|---|---|---|
+| **Windows Installer (NSIS)** | `Hydro-Buddy Setup 1.0.0.exe` | Standard installation with Desktop & Start Menu shortcuts and Windows startup toggle |
+| **Portable Executable** | `Hydro-Buddy 1.0.0.exe` | Running directly without installing |
+
+> [!NOTE]
+> Community-built releases are currently **unsigned** (`NotSigned`). Windows Defender SmartScreen may show a **"Windows protected your PC"** prompt on first launch — click **More info → Run anyway**, or build directly from source below. If you fork this repo for public release with a code-signing certificate, configure `CSC_LINK` and `CSC_KEY_PASSWORD` for `electron-builder`.
+
+---
+
+## 🛠️ Build from Source
+
+Requires **Node.js 20+** and **npm** on Windows 10/11 (unit tests and TypeScript checks also run cleanly on non-Windows environments).
 
 ```bash
-npm run dev           # Start Vite renderer dev server only
-npm run dev:electron  # Compile Electron TS (watch), start Vite, and launch Electron
-npm run typecheck     # Type-check renderer, electron main, and test projects
-npm test              # Compile and run unit tests (node:test)
-npm run build         # Production build (dist/ and dist-electron/)
-npm start             # Build and launch Electron locally
-npm run package:win   # Build and package Windows NSIS installer + portable exe into release/
-```
+# 1. Clone the repository
+git clone https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy.git
+cd Hydro-Buddy
 
-## Release Packaging
-
-Run on Windows:
-
-```bash
+# 2. Install dependencies
 npm ci
+
+# 3. Verify TypeScript, tests, and production bundle
 npm run typecheck
 npm test
-npm run package:win
+npm run build
 ```
 
-Output installers are written to `release/`.
+### Available Commands
 
-For public distribution on Windows, configure an Authenticode code-signing certificate (`CSC_LINK` and `CSC_KEY_PASSWORD` environment variables for `electron-builder`) to eliminate Windows SmartScreen warnings. To regenerate the application icon (`build/icon.ico` and `build/icon.png`), run `node scripts/generate-icon.mjs`.
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite renderer dev server on `http://localhost:5173` |
+| `npm run dev:electron` | Run Vite + Electron TypeScript watch + desktop app locally |
+| `npm run typecheck` | Type-check renderer, Electron main/preload, and test configs |
+| `npm test` | Compile and run unit tests via Node's built-in test runner (`node:test`) |
+| `npm run build` | Build production renderer (`dist/`) and Electron (`dist-electron/`) |
+| `npm start` | Build and launch Electron locally |
+| `npm run package:win` | Package Windows NSIS installer + Portable `.exe` into `release/` |
+
+<details>
+<summary><b>📁 Project Structure</b></summary>
+
+```text
+Hydro-Buddy/
+├── build/                 # App icon sources (icon.svg, icon.png, icon.ico)
+├── docs/assets/           # README demo GIFs & screenshots
+├── electron/              # Main process, preload bridge, persistence, scheduling, Win32 fullscreen detection
+├── public/models/         # Local Three.js crystal glass model (water_glass.glb)
+├── scripts/               # Dev launcher & icon generation scripts
+├── src/                   # Bento dashboard UI, Three.js overlay scene, utility/theme CSS
+├── tests/                 # Persistence, scheduling, and IPC validation unit tests
+├── index.html             # Main dashboard entry
+├── overlay.html           # Transparent multi-display reminder overlay entry
+├── package.json           # App config, scripts, and electron-builder settings
+└── vite.config.ts         # Multi-entry production bundle configuration
+```
+
+</details>
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).

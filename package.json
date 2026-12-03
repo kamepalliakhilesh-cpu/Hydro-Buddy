@@ -2,8 +2,26 @@
   "name": "hydro-buddy",
   "version": "1.0.0",
   "description": "Smart desktop hydration reminder with 3D crystal water glass overlay",
-  "author": "Hydro-Buddy",
+  "author": "kamepalliakhilesh-cpu",
   "license": "MIT",
+  "homepage": "https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/issues"
+  },
+  "keywords": [
+    "water-reminder",
+    "hydration",
+    "electron",
+    "threejs",
+    "windows",
+    "desktop-app",
+    "offline-first",
+    "typescript"
+  ],
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
