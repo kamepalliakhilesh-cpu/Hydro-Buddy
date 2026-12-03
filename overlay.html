@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:;" />
+    <title>Hydro-Buddy Water Glass</title>
+    <link rel="stylesheet" href="./src/overlay.css" />
+  </head>
+  <body>
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Minimal floating hydration glass pill near bottom-right glass -->
+    <div id="reminder-pill" class="reminder-pill hidden" role="dialog" aria-label="Hydration reminder">
+      <div class="pill-info">
+        <span class="pill-dot"></span>
+        <span class="pill-text">Time to drink water</span>
+        <span id="pill-timer" class="pill-timer">1:00</span>
+      </div>
+      <div id="pill-model-status" class="pill-model-status hidden">Loading 3D glass…</div>
+      <div class="pill-actions">
+        <button id="btn-drink" type="button" class="pill-btn pill-btn-drink" title="Log 1 glass" aria-label="Log 1 glass of water">+250 ml</button>
+        <button id="btn-snooze" type="button" class="pill-btn pill-btn-snooze" title="Snooze reminder" aria-label="Snooze reminder">Snooze</button>
+        <button id="btn-dismiss" type="button" class="pill-btn pill-btn-dismiss" title="Hide glass" aria-label="Dismiss reminder">✕</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/overlay.ts"></script>
+  </body>
+</html>

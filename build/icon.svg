@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#48BCE8"/>
+      <stop offset="0.5" stop-color="#1B6E9E"/>
+      <stop offset="1" stop-color="#071D31"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="490" x2="0" y2="790">
+      <stop offset="0" stop-color="#A5F8FF"/>
+      <stop offset="0.35" stop-color="#2FD6F2"/>
+      <stop offset="1" stop-color="#077CB4"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="0.8" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="reflection" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="tile">
+      <rect x="24" y="24" width="976" height="976" rx="224"/>
+    </clipPath>
+    <clipPath id="glassInner">
+      <path d="M 308 250 L 716 250 L 684 752 Q 680 776 650 776 L 374 776 Q 344 776 340 752 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- rounded tile -->
+  <g clip-path="url(#tile)">
+    <rect x="24" y="24" width="976" height="976" fill="url(#bg)"/>
+    <rect x="24" y="24" width="976" height="976" fill="url(#sheen)"/>
+  </g>
+
+  <!-- glass body -->
+  <path d="M 280 220 L 744 220 L 708 760 Q 704 800 664 800 L 360 800 Q 320 800 316 760 Z" fill="url(#glass)"/>
+
+  <!-- water, face, reflections -->
+  <g clip-path="url(#glassInner)">
+    <path d="M 280 490 C 350 475 420 505 512 490 C 604 475 674 505 744 490 L 744 830 L 280 830 Z" fill="url(#water)"/>
+    <path d="M 280 490 C 350 475 420 505 512 490 C 604 475 674 505 744 490" fill="none" stroke="#E9FEFF" stroke-width="5" opacity="0.38"/>
+
+    <circle cx="630" cy="690" r="12" fill="#FFFFFF" opacity="0.24"/>
+    <circle cx="660" cy="720" r="7" fill="#FFFFFF" opacity="0.20"/>
+    <circle cx="604" cy="730" r="5" fill="#FFFFFF" opacity="0.16"/>
+
+    <!-- the buddy is the water -->
+    <circle cx="466" cy="555" r="26" fill="#05263C"/>
+    <circle cx="558" cy="555" r="26" fill="#05263C"/>
+    <circle cx="458" cy="547" r="7" fill="#FFFFFF" opacity="0.92"/>
+    <circle cx="550" cy="547" r="7" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M 462 601 Q 512 641 562 601" fill="none" stroke="#05263C" stroke-width="18" stroke-linecap="round"/>
+
+    <path d="M 332 308 L 350 548" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" opacity="0.45"/>
+    <path d="M 686 312 L 698 470" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity="0.20"/>
+    <path d="M 330 254 L 694 254" stroke="#05263C" stroke-width="7" opacity="0.08"/>
+  </g>
+
+  <!-- glass outline -->
+  <path d="M 280 220 L 744 220 L 708 760 Q 704 800 664 800 L 360 800 Q 320 800 316 760 Z" fill="none" stroke="#041827" stroke-width="42" opacity="0.18" stroke-linejoin="round"/>
+  <path d="M 280 220 L 744 220 L 708 760 Q 704 800 664 800 L 360 800 Q 320 800 316 760 Z" fill="none" stroke="#F7FDFF" stroke-width="32" stroke-linejoin="round"/>
+
+  <!-- rim highlight -->
+  <path d="M 288 216 L 736 216" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- tile border -->
+  <rect x="24" y="24" width="976" height="976" rx="224" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.12"/>
+</svg>

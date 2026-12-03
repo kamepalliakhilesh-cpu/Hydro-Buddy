@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;" />
+  <title>Hydro-Buddy — Smart Water Reminder</title>
+  <link rel="stylesheet" href="./src/utilities.css" />
+  <link rel="stylesheet" href="./src/dashboard.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- ==================== SILENT PUSH NOTIFICATION BANNER ==================== -->
+  <div id="push-banner" role="status" aria-live="polite" class="fixed top-4 left-1/2 z-[70] w-[calc(100%-2rem)] max-w-md glass-light rounded-2xl p-4 shadow-float pointer-events-none opacity-0" style="transform: translate(-50%, -140%); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;">
+    <div class="flex items-start gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 flex items-center justify-center shrink-0 shadow-pill text-white">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-sm font-bold text-slate-900">Hydro-Buddy</span>
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">
+              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+              Silent
+            </span>
+          </div>
+          <span class="font-mono text-[11px] text-slate-400">now</span>
+        </div>
+        <p id="push-banner-msg" class="text-[13px] text-slate-600 mt-1 leading-snug">Time for a refreshing sip of water.</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-slate-100">
+      <button id="notif-btn-drink" type="button" class="spring-press py-2 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition shadow-sm">
+        Drink +250 ml
+      </button>
+      <button id="notif-btn-snooze" type="button" class="spring-press py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition">
+        Snooze 10m
+      </button>
+      <button id="notif-btn-dismiss" type="button" class="spring-press py-2 px-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold transition">
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 4-STEP WELCOME ONBOARDING OVERLAY ==================== -->
+  <div id="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="ob-greeting-headline" class="hidden fixed inset-0 z-50 overflow-y-auto bg-[#F6F9FC]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6">
+    <div id="onboarding-card" class="w-full max-w-xl surface-card rounded-[28px] p-6 sm:p-8 relative overflow-hidden my-auto">
+
+      <!-- Top Onboarding Bar: Progress + Step Counter + Skip -->
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-2">
+            <span id="ob-step-counter" class="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-700">Step 1 of 4</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="ob-prog-1" class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: 100%;"></div></div>
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="ob-prog-2" class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: 0%;"></div></div>
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="ob-prog-3" class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: 0%;"></div></div>
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden"><div id="ob-prog-4" class="h-full bg-sky-600 rounded-full transition-all duration-300" style="width: 0%;"></div></div>
+          </div>
+        </div>
+        <button id="ob-skip-btn" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-700 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 transition shrink-0">
+          Skip
+        </button>
+      </div>
+
+      <!-- STEP CONTENT CONTAINER -->
+      <div id="ob-steps-viewport" class="relative min-h-[370px] flex flex-col justify-between">
+
+        <!-- STEP 1: THE GREETING -->
+        <div id="ob-step-1" class="ob-step space-y-6 text-center py-2">
+          <div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+            <span class="ob-ripple-1 absolute inset-0 rounded-full border-2 border-sky-300/60 pointer-events-none"></span>
+            <span class="ob-ripple-2 absolute inset-0 rounded-full border-2 border-cyan-300/50 pointer-events-none"></span>
+            <div id="ob-mascot-drop" class="relative z-10 w-24 h-24 rounded-3xl bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-200 flex items-center justify-center shadow-card">
+              <svg width="58" height="58" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path d="M24 4C24 4 9 19.2 9 29.5C9 37.5 15.7 44 24 44C32.3 44 39 37.5 39 29.5C39 19.2 24 4 24 4Z" fill="url(#obDropGrad)"/>
+                <path d="M16 25C16.5 21 18.5 17.5 20.5 15" stroke="white" stroke-opacity="0.6" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="19" cy="28" r="2.1" fill="#0F172A"/>
+                <circle cx="29" cy="28" r="2.1" fill="#0F172A"/>
+                <circle cx="19.7" cy="27.3" r="0.7" fill="#FFFFFF"/>
+                <circle cx="29.7" cy="27.3" r="0.7" fill="#FFFFFF"/>
+                <path d="M19.5 32.5C21.5 35.5 26.5 35.5 28.5 32.5" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                <defs>
+                  <linearGradient id="obDropGrad" x1="24" y1="4" x2="24" y2="44" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#38BDF8"/>
+                    <stop offset="1" stop-color="#0284C7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+
+          <div class="space-y-2 max-w-md mx-auto">
+            <h2 id="ob-greeting-headline" class="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 leading-tight">
+              Good morning — let's start fresh
+            </h2>
+            <p class="text-sm font-medium text-slate-500">
+              Quiet hydration that fits your rhythm.
+            </p>
+          </div>
+
+          <div class="max-w-xs mx-auto text-left">
+            <label for="ob-name-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+              What should we call you? <span class="font-normal text-slate-400">(Optional)</span>
+            </label>
+            <input id="ob-name-input" type="text" maxlength="24" placeholder="Alex" class="w-full rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200/80 px-3 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+              100% Silent
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200/80 px-3 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+              Custom Intervals
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-3 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              Sleep-Aware
+            </span>
+          </div>
+        </div>
+
+        <!-- STEP 2: DAILY GOAL -->
+        <div id="ob-step-2" class="ob-step hidden space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-slate-900">Set your daily goal</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Choose a comfortable baseline — you can adjust anytime.</p>
+            </div>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
+              <button data-ob-unit="ml" type="button" class="ob-unit-btn px-3 py-1 rounded-lg font-mono text-xs font-bold transition">ml</button>
+              <button data-ob-unit="oz" type="button" class="ob-unit-btn px-3 py-1 rounded-lg font-mono text-xs font-bold transition">oz</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-5 flex flex-col items-center justify-center">
+              <div class="relative w-36 h-36 rounded-full overflow-hidden bg-slate-50 border-4 border-white shadow-[0_6px_20px_rgba(2,132,199,0.12),inset_0_4px_12px_rgba(15,23,42,0.08)]">
+                <div id="ob-mini-tank-fill" class="absolute left-0 right-0 bottom-0" style="height: 62%;">
+                  <svg class="wave-back absolute -top-3 left-0 w-[200%] h-5 text-sky-300/60" viewBox="0 0 240 20" preserveAspectRatio="none">
+                    <path fill="currentColor" d="M0,10 C30,18 60,2 90,10 C120,18 150,2 180,10 C210,18 240,2 240,10 L240,20 L0,20 Z"/>
+                  </svg>
+                  <svg class="wave-front absolute -top-2.5 left-0 w-[200%] h-5 text-sky-500/90" viewBox="0 0 240 20" preserveAspectRatio="none">
+                    <path fill="currentColor" d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 240,18 240,10 L240,20 L0,20 Z"/>
+                  </svg>
+                  <div class="w-full h-full bg-gradient-to-b from-sky-500 to-cyan-600"></div>
+                </div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center z-10">
+                  <span id="ob-tank-val" class="font-mono tabular-nums text-lg font-extrabold text-slate-900 bg-white/90 backdrop-blur-sm px-2.5 py-0.5 rounded-xl shadow-sm">2,500 ml</span>
+                  <span class="text-[10px] font-semibold text-slate-600 bg-white/85 px-2 py-0.5 rounded-full mt-1">Daily Target</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-7 space-y-2.5">
+              <button data-ob-goal="2000" type="button" class="ob-goal-card spring-press w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-display text-sm font-bold text-slate-900">Light</p>
+                  <p class="text-[11px] text-slate-500">Steady desk days</p>
+                </div>
+                <span class="ob-goal-vol font-mono text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">2,000 ml</span>
+              </button>
+
+              <button data-ob-goal="2500" type="button" class="ob-goal-card spring-press w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <p class="font-display text-sm font-bold text-slate-900">Balanced</p>
+                    <span class="text-[10px] font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded-md">Popular</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500">Recommended daily rhythm</p>
+                </div>
+                <span class="ob-goal-vol font-mono text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">2,500 ml</span>
+              </button>
+
+              <button data-ob-goal="3200" type="button" class="ob-goal-card spring-press w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-display text-sm font-bold text-slate-900">Active</p>
+                  <p class="text-[11px] text-slate-500">Workouts &amp; busy schedules</p>
+                </div>
+                <span class="ob-goal-vol font-mono text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">3,200 ml</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden">
+            <button id="ob-weight-toggle" type="button" aria-expanded="false" aria-controls="ob-weight-panel" class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-700 hover:text-sky-700 transition">
+              <span class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                Calculate by weight
+              </span>
+              <svg id="ob-weight-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="ob-weight-panel" class="hidden px-4 pb-4 pt-1 border-t border-slate-200/70 space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="ob-weight-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Body Weight</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="ob-weight-input" type="number" min="30" max="550" value="70" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs font-bold text-slate-900 focus:outline-none focus:border-sky-500" />
+                    <button id="ob-weight-unit-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-mono text-xs font-bold text-slate-700 hover:border-sky-400 transition">kg</button>
+                  </div>
+                </div>
+                <div>
+                  <label for="ob-activity-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Activity Level</label>
+                  <select id="ob-activity-select" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500">
+                    <option value="0">Sedentary</option>
+                    <option value="350" selected>Moderate</option>
+                    <option value="700">High</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-white border border-sky-200/80 rounded-xl px-3 py-2">
+                <span class="text-xs text-slate-600">Recommended: <strong id="ob-weight-result" class="font-mono text-sky-700">2,800 ml</strong></span>
+                <button id="ob-apply-weight-btn" type="button" class="spring-press px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition">Apply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: RHYTHM & SLEEP -->
+        <div id="ob-step-3" class="ob-step hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-slate-900">Your rhythm &amp; sleep</h2>
+              <p class="text-xs text-slate-500 mt-0.5">We only nudge you while you're awake.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+              100% Silent — Zero alert sounds
+            </span>
+          </div>
+
+          <!-- Sub-Card 1: Sleep Hours (Indigo) -->
+          <div class="rounded-2xl border border-indigo-200/80 bg-indigo-50/35 p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </div>
+                <div>
+                  <p class="font-display text-xs font-bold text-slate-900">Sleep Hours</p>
+                  <p id="ob-sleep-duration" class="text-[11px] font-medium text-indigo-600">8h 00m quiet · Strictly silenced</p>
+                </div>
+              </div>
+              <div class="relative w-10 h-10 rounded-xl bg-white border border-indigo-200/80 flex items-center justify-center shadow-sm">
+                <svg width="28" height="28" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M24 4C24 4 9 19.2 9 29.5C9 37.5 15.7 44 24 44C32.3 44 39 37.5 39 29.5C39 19.2 24 4 24 4Z" fill="#38BDF8"/>
+                  <g id="ob-mini-awake">
+                    <circle cx="19" cy="28" r="2.2" fill="#0F172A"/>
+                    <circle cx="29" cy="28" r="2.2" fill="#0F172A"/>
+                    <path d="M20 33C21.5 35 26.5 35 28 33" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+                  <g id="ob-mini-sleep" class="hidden">
+                    <path d="M16.5 28.5C17.8 30 20.2 30 21.5 28.5" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M26.5 28.5C27.8 30 30.2 30 31.5 28.5" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="24" cy="33.5" r="1.7" fill="#0F172A"/>
+                  </g>
+                </svg>
+                <span id="ob-mini-zzz" class="hidden absolute -top-2 -right-2 font-display text-[9px] font-extrabold text-indigo-700 bg-indigo-100 border border-indigo-200 px-1 rounded">Zzz</span>
+              </div>
+            </div>
+
+            <!-- One-Tap Sleep Presets -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-sleep-preset="early" data-start="22:00" data-end="06:00" type="button" class="ob-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Early Bird</button>
+              <button data-sleep-preset="standard" data-start="23:00" data-end="07:00" type="button" class="ob-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Standard</button>
+              <button data-sleep-preset="owl" data-start="01:00" data-end="09:00" type="button" class="ob-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Night Owl</button>
+              <button data-sleep-preset="custom" type="button" class="ob-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Custom</button>
+            </div>
+
+            <!-- Unmistakable Clickable Bedtime & Wake-Up Cards -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-2xl bg-white border-2 border-indigo-200/90 hover:border-indigo-400 shadow-sm hover:shadow-md transition p-3 flex flex-col justify-between gap-2">
+                <button type="button" data-open-sleep-modal="start" class="text-left group w-full focus:outline-none">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                      Bedtime
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-indigo-50 group-hover:bg-indigo-100 border border-indigo-200 px-1.5 py-0.5 rounded-md transition">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                      Edit
+                    </span>
+                  </div>
+                  <p id="ob-bedtime-display" class="font-mono tabular-nums text-lg font-extrabold text-slate-900 mt-1 group-hover:text-indigo-700 transition">11:00 PM</p>
+                  <p class="text-[10px] font-medium text-slate-400">Tap to edit</p>
+                </button>
+                <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">
+                  <button type="button" data-nudge-sleep="start" data-delta="-15" class="spring-press py-1 rounded-lg bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-mono text-[11px] font-bold transition">-15m</button>
+                  <button type="button" data-nudge-sleep="start" data-delta="15" class="spring-press py-1 rounded-lg bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-mono text-[11px] font-bold transition">+15m</button>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white border-2 border-amber-200/90 hover:border-amber-400 shadow-sm hover:shadow-md transition p-3 flex flex-col justify-between gap-2">
+                <button type="button" data-open-sleep-modal="end" class="text-left group w-full focus:outline-none">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                      Wake Up
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 group-hover:bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-md transition">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                      Edit
+                    </span>
+                  </div>
+                  <p id="ob-wakeup-display" class="font-mono tabular-nums text-lg font-extrabold text-slate-900 mt-1 group-hover:text-amber-700 transition">7:00 AM</p>
+                  <p class="text-[10px] font-medium text-slate-400">Tap to edit</p>
+                </button>
+                <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">
+                  <button type="button" data-nudge-sleep="end" data-delta="-15" class="spring-press py-1 rounded-lg bg-amber-50/80 hover:bg-amber-100 text-amber-700 font-mono text-[11px] font-bold transition">-15m</button>
+                  <button type="button" data-nudge-sleep="end" data-delta="15" class="spring-press py-1 rounded-lg bg-amber-50/80 hover:bg-amber-100 text-amber-700 font-mono text-[11px] font-bold transition">+15m</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Draggable Midnight-Centered 24-Hour Sleep Bar -->
+            <div class="pt-1">
+              <div id="ob-sleep-bar" class="relative h-7 w-full flex items-center select-none touch-none cursor-pointer">
+                <div class="relative h-3.5 w-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 shadow-inner overflow-hidden">
+                  <div id="ob-sleep-segments" class="absolute inset-0"></div>
+                </div>
+                <button id="ob-handle-start" type="button" aria-label="Drag Bedtime" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-indigo-600 text-white border-2 border-white shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing z-20 hover:scale-110 transition-transform">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                  <span id="ob-tip-start" class="hidden absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-bold bg-indigo-700 text-white px-2 py-0.5 rounded-md shadow-sm">11:00 PM</span>
+                </button>
+                <button id="ob-handle-end" type="button" aria-label="Drag Wake Up" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-amber-500 text-white border-2 border-white shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing z-20 hover:scale-110 transition-transform">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                  <span id="ob-tip-end" class="hidden absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-bold bg-amber-600 text-white px-2 py-0.5 rounded-md shadow-sm">7:00 AM</span>
+                </button>
+              </div>
+              <div class="flex justify-between font-mono text-[9px] font-semibold text-slate-400 mt-1">
+                <span>6 PM</span><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Card 2: Nudge Interval (Oceanic Blue) -->
+          <div class="rounded-2xl border border-sky-200/80 bg-sky-50/35 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div>
+                  <p class="font-display text-xs font-bold text-slate-900">Nudge Interval</p>
+                  <p class="text-[11px] text-slate-500">Pick a preset or any exact minute (1–240)</p>
+                </div>
+              </div>
+              <span id="ob-custom-interval-badge" class="hidden text-[10px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded-full">Custom</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-1.5">
+              <button id="ob-int-dec" type="button" aria-label="Decrease onboarding interval" class="spring-press w-9 h-9 rounded-lg bg-slate-50 hover:bg-sky-50 border border-slate-200 text-slate-700 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+              </button>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-xs font-semibold text-slate-500">Every</span>
+                <input id="ob-int-input" type="number" min="1" max="240" value="45" aria-label="Onboarding reminder interval in minutes" class="w-16 text-center font-mono text-lg font-bold text-sky-700 bg-slate-50 border border-slate-200 rounded-lg py-0.5 focus:outline-none focus:border-sky-500" />
+                <span class="text-xs font-semibold text-slate-500">min</span>
+              </div>
+              <button id="ob-int-inc" type="button" aria-label="Increase onboarding interval" class="spring-press w-9 h-9 rounded-lg bg-slate-50 hover:bg-sky-50 border border-slate-200 text-slate-700 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+              <button data-ob-int="15" type="button" class="ob-int-chip spring-press py-1.5 rounded-xl font-mono text-xs font-semibold transition">15m</button>
+              <button data-ob-int="30" type="button" class="ob-int-chip spring-press py-1.5 rounded-xl font-mono text-xs font-semibold transition">30m</button>
+              <button data-ob-int="45" type="button" class="ob-int-chip spring-press py-1.5 rounded-xl font-mono text-xs font-semibold transition">45m</button>
+              <button data-ob-int="60" type="button" class="ob-int-chip spring-press py-1.5 rounded-xl font-mono text-xs font-semibold transition">60m</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: FIRST SIP & HAND-OFF -->
+        <div id="ob-step-4" class="ob-step hidden space-y-5">
+          <div class="text-center">
+            <h2 class="font-display text-xl font-extrabold text-slate-900">You're all set</h2>
+            <p class="text-xs text-slate-500 mt-1">This is all you'll ever see — no interruptions in meetings or class.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+            <div class="glass-light rounded-2xl p-3.5 shadow-card">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 flex items-center justify-center text-white shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-display text-xs font-bold text-slate-900">Hydro-Buddy</span>
+                      <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded-full">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+                        Silent
+                      </span>
+                    </div>
+                    <span class="font-mono text-[10px] text-slate-400">now</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-0.5">Time for a refreshing sip of water.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="ob-perm-status" class="text-[11px] font-medium text-slate-500">Silent desktop nudges ready</span>
+              <button id="ob-enable-notif-btn" type="button" class="spring-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-xs font-semibold text-slate-800 shadow-sm transition">
+                <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M22 8c0-2.3-.8-4.3-2-6"/></svg>
+                <span>Preview Silent Nudge</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ob-summary-chips" class="flex flex-wrap items-center justify-center gap-2"></div>
+
+          <div class="space-y-2.5 pt-1">
+            <button id="ob-first-glass-btn" type="button" class="spring-press w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:brightness-105 text-white font-display text-sm font-bold shadow-pill flex items-center justify-center gap-2 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 22H8.8a2 2 0 0 1-2-1.79L5 3h14l-1.81 17.21A2 2 0 0 1 15.2 22Z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></svg>
+              <span id="ob-first-glass-label">Log Your First Glass (+250 ml)</span>
+            </button>
+            <button id="ob-straight-dashboard-btn" type="button" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-slate-700 transition">
+              Go straight to dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Row -->
+      <div id="ob-footer-nav" class="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-slate-100">
+        <button id="ob-back-btn" type="button" class="invisible spring-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Back
+        </button>
+        <button id="ob-next-btn" type="button" class="spring-press inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-pill transition">
+          <span>Continue</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERACTIVE SLEEP SCHEDULE EDITOR MODAL ==================== -->
+  <div id="sleep-editor-modal" role="dialog" aria-modal="true" aria-labelledby="sleep-modal-title" class="hidden fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="sleep-editor-card" class="w-full max-w-md surface-card rounded-[28px] p-6 space-y-5 relative">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </div>
+          <div>
+            <h3 id="sleep-modal-title" class="font-display text-base font-extrabold text-slate-900">Edit Sleep Hours</h3>
+            <p class="text-[11px] font-medium text-slate-500">Reminders are strictly silenced while you sleep</p>
+          </div>
+        </div>
+        <button id="sleep-modal-close" type="button" aria-label="Close sleep editor" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Segmented Focus Switch: Bedtime vs Wake Up -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/80">
+        <button id="modal-tab-start" type="button" class="spring-press rounded-xl py-2 px-3 text-left transition">
+          <span class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            Bedtime
+          </span>
+          <p id="modal-start-val" class="font-mono text-sm font-extrabold text-slate-900 mt-0.5">11:00 PM</p>
+        </button>
+        <button id="modal-tab-end" type="button" class="spring-press rounded-xl py-2 px-3 text-left transition">
+          <span class="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            Wake Up
+          </span>
+          <p id="modal-end-val" class="font-mono text-sm font-extrabold text-slate-900 mt-0.5">7:00 AM</p>
+        </button>
+      </div>
+
+      <!-- Tactile Hour / Minute / AM-PM Steppers -->
+      <div id="modal-stepper-box" class="rounded-2xl border-2 border-indigo-200 bg-indigo-50/30 p-4 space-y-4 transition-colors">
+        <div class="flex items-center justify-center gap-3">
+          <div class="flex flex-col items-center gap-1.5">
+            <button id="modal-hr-up" type="button" aria-label="Increase hour" class="spring-press w-14 h-9 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-center shadow-sm transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <div id="modal-hr-display" class="w-16 py-2 text-center font-mono tabular-nums text-3xl font-extrabold text-slate-900 bg-white border border-slate-200 rounded-2xl shadow-sm">11</div>
+            <button id="modal-hr-down" type="button" aria-label="Decrease hour" class="spring-press w-14 h-9 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-center shadow-sm transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <span class="font-mono text-3xl font-extrabold text-slate-400 pb-1">:</span>
+
+          <div class="flex flex-col items-center gap-1.5">
+            <button id="modal-min-up" type="button" aria-label="Increase minutes" class="spring-press w-14 h-9 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-center shadow-sm transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+            <div id="modal-min-display" class="w-16 py-2 text-center font-mono tabular-nums text-3xl font-extrabold text-slate-900 bg-white border border-slate-200 rounded-2xl shadow-sm">00</div>
+            <button id="modal-min-down" type="button" aria-label="Decrease minutes" class="spring-press w-14 h-9 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 flex items-center justify-center shadow-sm transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1.5 ml-1">
+            <button id="modal-am-btn" type="button" class="spring-press w-14 py-2.5 rounded-xl font-mono text-xs font-extrabold border transition">AM</button>
+            <button id="modal-pm-btn" type="button" class="spring-press w-14 py-2.5 rounded-xl font-mono text-xs font-extrabold border transition">PM</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button data-modal-qmin="0" type="button" class="modal-qmin-btn spring-press py-1.5 rounded-xl font-mono text-xs font-bold border transition">:00</button>
+          <button data-modal-qmin="15" type="button" class="modal-qmin-btn spring-press py-1.5 rounded-xl font-mono text-xs font-bold border transition">:15</button>
+          <button data-modal-qmin="30" type="button" class="modal-qmin-btn spring-press py-1.5 rounded-xl font-mono text-xs font-bold border transition">:30</button>
+          <button data-modal-qmin="45" type="button" class="modal-qmin-btn spring-press py-1.5 rounded-xl font-mono text-xs font-bold border transition">:45</button>
+        </div>
+      </div>
+
+      <!-- One-Tap Sleep Presets -->
+      <div class="grid grid-cols-3 gap-2">
+        <button data-modal-preset="22:00|06:00" type="button" class="modal-preset-btn spring-press py-2 px-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-center transition">
+          <span class="block text-[11px] font-bold text-slate-800">Early Bird</span>
+          <span class="block font-mono text-[10px] text-slate-500">10 PM – 6 AM</span>
+        </button>
+        <button data-modal-preset="23:00|07:00" type="button" class="modal-preset-btn spring-press py-2 px-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-center transition">
+          <span class="block text-[11px] font-bold text-slate-800">Standard</span>
+          <span class="block font-mono text-[10px] text-slate-500">11 PM – 7 AM</span>
+        </button>
+        <button data-modal-preset="01:00|09:00" type="button" class="modal-preset-btn spring-press py-2 px-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-center transition">
+          <span class="block text-[11px] font-bold text-slate-800">Night Owl</span>
+          <span class="block font-mono text-[10px] text-slate-500">1 AM – 9 AM</span>
+        </button>
+      </div>
+
+      <!-- Live Mini Timeline Preview -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
+        <div class="relative h-3 w-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 overflow-hidden shadow-inner">
+          <div id="modal-sleep-segments" class="absolute inset-0"></div>
+        </div>
+        <p id="modal-sleep-readout" class="text-xs font-semibold text-slate-700 text-center">No reminders between 11:00 PM and 7:00 AM (8h 00m)</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="sleep-modal-cancel" type="button" class="spring-press py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-bold transition">
+          Cancel
+        </button>
+        <button id="sleep-modal-save" type="button" class="spring-press py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+          Save Sleep Hours
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING TOAST ==================== -->
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-40 opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-float flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-icon">💧</span>
+      <span id="toast-text">Logged!</span>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-28 sm:pb-14">
+
+    <!-- SYSTEM / STORAGE / BRIDGE FALLBACK BANNER -->
+    <div id="system-alert-banner" role="alert" class="hidden mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-sm shrink-0">⚠️</span>
+        <p id="system-alert-text" class="text-xs font-semibold text-amber-700"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="system-alert-retry-btn" type="button" class="hidden spring-press px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-amber-200 text-xs font-bold text-amber-700 transition">
+          Retry Connection
+        </button>
+        <button id="system-alert-dismiss-btn" type="button" class="hidden spring-press px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-amber-200 text-xs font-semibold text-slate-600 transition">
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- TOP EXECUTIVE HEADER -->
+    <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 flex items-center justify-center text-white shadow-pill">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.5C12 2.5 5 10.1 5 15.2C5 19.06 8.13 22 12 22C15.87 22 19 19.06 19 15.2C19 10.1 12 2.5 12 2.5Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-xl font-extrabold tracking-tight text-slate-900">Hydro-Buddy</h1>
+            <span id="header-user-badge" class="hidden text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 rounded-full"></span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 rounded-full">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+              <span id="header-alert-mode-badge">Silent Visual Alerts</span>
+            </span>
+          </div>
+          <p id="header-date" class="text-xs font-medium text-slate-500"></p>
+        </div>
+      </div>
+
+      <!-- Desktop Segmented Pill Navigation (Spring Indicator) -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center relative glass-light p-1.5 rounded-2xl shadow-card">
+        <div id="nav-spring-pill" class="absolute top-1.5 bottom-1.5 left-1.5 rounded-xl bg-sky-600 shadow-pill pointer-events-none" style="width: 96px; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);"></div>
+        <button data-nav="today" type="button" class="desktop-nav-btn relative z-10 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+          <span>Today</span>
+        </button>
+        <button data-nav="reminders" type="button" class="desktop-nav-btn relative z-10 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Reminders</span>
+        </button>
+        <button data-nav="insights" type="button" class="desktop-nav-btn relative z-10 flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>Insights</span>
+        </button>
+      </nav>
+
+      <!-- Live Countdown Pill & Theme Switcher -->
+      <div class="flex items-center gap-2">
+        <button id="header-next-pill" type="button" class="spring-press flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-sky-300 shadow-card transition">
+          <span id="header-pill-dot" class="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse shrink-0"></span>
+          <span id="header-pill-text" class="font-mono tabular-nums text-xs font-semibold text-slate-800">Active</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+
+        <button id="header-theme-btn" type="button" class="theme-cycle-btn spring-press flex items-center gap-1.5 px-3 py-2 rounded-full bg-white border border-slate-200 hover:border-sky-300 shadow-card text-xs font-semibold text-slate-700 transition" title="Switch theme: Light / Dark / System">
+          <span class="theme-cycle-icon flex items-center justify-center text-sky-600"></span>
+          <span class="theme-cycle-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: TODAY (DASHBOARD) ==================== -->
+    <section id="view-today" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left Column (7 cols): Hero Tank + Quick Add -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Hero Hydration Tank & Expressive Mascot Card -->
+        <div class="stagger-card surface-card rounded-3xl p-6 sm:p-7 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div>
+              <span id="hero-time-greeting" class="text-xs font-semibold uppercase tracking-wider text-sky-600">Daily Hydration</span>
+              <h2 id="hydration-status-title" class="font-display text-lg font-bold text-slate-900 mt-0.5">Start your hydration flow</h2>
+            </div>
+            <div id="hydration-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200/80 text-sky-700 text-xs font-semibold">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+              <span id="hydration-status-badge">Getting Started</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-around gap-7 py-2">
+            <!-- Circular Dual-Wave SVG Water Tank -->
+            <div class="relative w-56 h-56 flex items-center justify-center shrink-0">
+              <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 220 220">
+                <circle class="tank-ring-track" cx="110" cy="110" r="102" fill="none" stroke="#E2E8F0" stroke-width="6" />
+                <circle id="tank-progress-ring" cx="110" cy="110" r="102" fill="none" stroke="url(#ringGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="640.88" stroke-dashoffset="640.88" style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);" />
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38BDF8" />
+                    <stop offset="100%" stop-color="#0284C7" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              <!-- Inner Liquid Circle -->
+              <div class="tank-inner-circle relative w-48 h-48 rounded-full overflow-hidden bg-slate-50 border-4 border-white shadow-[inset_0_4px_16px_rgba(15,23,42,0.08)]">
+                <div id="water-fill-level" class="absolute left-0 right-0 bottom-0" style="height: 4%; transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);">
+                  <svg class="wave-back absolute -top-4 left-0 w-[200%] h-6 text-sky-300/60" viewBox="0 0 240 20" preserveAspectRatio="none">
+                    <path fill="currentColor" d="M0,10 C30,18 60,2 90,10 C120,18 150,2 180,10 C210,18 240,2 240,10 L240,20 L0,20 Z"/>
+                  </svg>
+                  <svg class="wave-front absolute -top-3 left-0 w-[200%] h-6 text-sky-500/90" viewBox="0 0 240 20" preserveAspectRatio="none">
+                    <path fill="currentColor" d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 240,18 240,10 L240,20 L0,20 Z"/>
+                  </svg>
+                  <div class="relative w-full h-full bg-gradient-to-b from-sky-500/90 via-sky-600/95 to-cyan-600">
+                    <span class="bubble-1 absolute bottom-2 left-1/4 w-2 h-2 rounded-full bg-white/40"></span>
+                    <span class="bubble-2 absolute bottom-4 left-1/2 w-1.5 h-1.5 rounded-full bg-white/50"></span>
+                    <span class="bubble-3 absolute bottom-2 left-3/4 w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                  </div>
+                </div>
+
+                <!-- Center Numeric Overlay -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center z-10 text-center px-3">
+                  <span id="hero-percent" class="font-display tabular-nums text-4xl font-extrabold text-slate-900 bg-white/85 backdrop-blur-md px-3 py-0.5 rounded-2xl shadow-sm">0%</span>
+                  <span id="hero-amount" class="font-mono tabular-nums text-xs font-semibold text-slate-700 bg-white/90 backdrop-blur-md border border-slate-200/80 px-2.5 py-0.5 rounded-full mt-2 shadow-sm">0 / 2,500 ml</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expressive Hydro-Buddy Droplet Mascot + Stats -->
+            <div class="flex flex-col items-center sm:items-start text-center sm:text-left max-w-[210px]">
+              <div id="mascot-wrapper" class="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-200/80 flex items-center justify-center shadow-sm mb-3">
+                <svg id="mascot-svg" class="w-13 h-13" width="52" height="52" viewBox="0 0 48 48" fill="none">
+                  <path d="M24 4C24 4 9 19.2 9 29.5C9 37.5 15.7 44 24 44C32.3 44 39 37.5 39 29.5C39 19.2 24 4 24 4Z" fill="url(#mascotDropGrad)"/>
+                  <path d="M16 25C16.5 21 18.5 17.5 20.5 15" stroke="white" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+                  <defs>
+                    <linearGradient id="mascotDropGrad" x1="24" y1="4" x2="24" y2="44" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#38BDF8"/>
+                      <stop offset="1" stop-color="#0284C7"/>
+                    </linearGradient>
+                  </defs>
+                  <g id="mascot-awake-face">
+                    <circle cx="19" cy="28" r="2.1" fill="#0F172A"/>
+                    <circle cx="29" cy="28" r="2.1" fill="#0F172A"/>
+                    <circle cx="19.7" cy="27.3" r="0.7" fill="#FFFFFF"/>
+                    <circle cx="29.7" cy="27.3" r="0.7" fill="#FFFFFF"/>
+                    <path id="mascot-mouth" d="M20 33C21.5 35 26.5 35 28 33" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+                  <g id="mascot-sleep-face" class="hidden">
+                    <path d="M16.5 28.5C17.8 30 20.2 30 21.5 28.5" stroke="#0F172A" stroke-width="2.1" stroke-linecap="round"/>
+                    <path d="M26.5 28.5C27.8 30 30.2 30 31.5 28.5" stroke="#0F172A" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle cx="24" cy="33.5" r="1.7" fill="#0F172A"/>
+                  </g>
+                </svg>
+                <span id="mascot-zzz" class="hidden absolute -top-2 -right-2 font-display text-[10px] font-extrabold text-indigo-700 bg-indigo-100 border border-indigo-200 px-1.5 py-0.5 rounded-lg shadow-sm">Zzz</span>
+              </div>
+
+              <p id="mascot-speech" class="text-sm font-semibold text-slate-800 leading-snug">A quick glass now sets a great rhythm.</p>
+              <p id="hero-remaining" class="text-xs font-medium text-slate-500 mt-1.5">2,500 ml left to reach your daily goal</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick-Add Tactile Cards -->
+        <div class="stagger-card surface-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-900">Quick Add Water</h3>
+              <p class="text-xs text-slate-500">Tap a container to log immediately</p>
+            </div>
+            <span class="font-mono text-[11px] font-medium text-slate-400">Instant Sync</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button data-add-ml="150" data-label="Sip" type="button" class="quick-add-btn spring-press relative overflow-hidden group rounded-2xl p-4 bg-slate-50/80 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 flex flex-col items-center gap-2 transition">
+              <div class="quick-add-icon w-10 h-10 rounded-xl bg-white border border-slate-200/80 group-hover:border-sky-200 text-sky-600 flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/></svg>
+              </div>
+              <span class="quick-add-val font-mono tabular-nums text-sm font-bold text-slate-900">+150 ml</span>
+              <span class="text-[11px] font-medium text-slate-500">Sip</span>
+            </button>
+
+            <button data-add-ml="250" data-label="Glass" type="button" class="quick-add-btn spring-press relative overflow-hidden group rounded-2xl p-4 bg-slate-50/80 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 flex flex-col items-center gap-2 transition">
+              <div class="quick-add-icon w-10 h-10 rounded-xl bg-white border border-slate-200/80 group-hover:border-sky-200 text-sky-600 flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 22H8.8a2 2 0 0 1-2-1.79L5 3h14l-1.81 17.21A2 2 0 0 1 15.2 22Z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></svg>
+              </div>
+              <span class="quick-add-val font-mono tabular-nums text-sm font-bold text-slate-900">+250 ml</span>
+              <span class="text-[11px] font-medium text-slate-500">Glass</span>
+            </button>
+
+            <button data-add-ml="500" data-label="Bottle" type="button" class="quick-add-btn spring-press relative overflow-hidden group rounded-2xl p-4 bg-slate-50/80 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 flex flex-col items-center gap-2 transition">
+              <div class="quick-add-icon w-10 h-10 rounded-xl bg-white border border-slate-200/80 group-hover:border-sky-200 text-sky-600 flex items-center justify-center shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.472 6.472 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/></svg>
+              </div>
+              <span class="quick-add-val font-mono tabular-nums text-sm font-bold text-slate-900">+500 ml</span>
+              <span class="text-[11px] font-medium text-slate-500">Bottle</span>
+            </button>
+
+            <button id="open-custom-btn" type="button" aria-expanded="false" aria-controls="custom-intake-card" class="spring-press relative overflow-hidden rounded-2xl p-4 bg-gradient-to-br from-sky-600 to-cyan-600 hover:brightness-105 text-white flex flex-col items-center gap-2 shadow-pill transition">
+              <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </div>
+              <span class="font-display text-sm font-bold">Custom</span>
+              <span class="text-[11px] font-medium text-sky-100">Any size</span>
+            </button>
+          </div>
+
+          <!-- Inline Custom Amount Popover -->
+          <div id="custom-intake-card" class="hidden mt-4 p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">Log Custom Intake</span>
+              <button id="close-custom-btn" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg" aria-label="Close custom amount">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative flex-1">
+                <input id="custom-ml-input" type="number" min="1" max="5000" step="1" placeholder="320" aria-label="Custom water intake amount" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-mono text-sm font-bold text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition" />
+                <span id="custom-unit-label" class="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-xs font-semibold text-slate-400">ml</span>
+              </div>
+              <button id="submit-custom-btn" type="button" class="spring-press px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-sm">
+                Add Water
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column (5 cols): Sleep & Rhythm Mini Status + Today's Hydration Log -->
+      <div class="lg:col-span-5 space-y-5 flex flex-col">
+
+        <!-- Rhythm & Sleep Bento Card with Prominent Indigo Edit Button -->
+        <div class="stagger-card surface-card rounded-3xl p-5 flex items-center justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-display text-xs font-bold text-slate-900">Rhythm &amp; Sleep</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+                Silent
+              </span>
+            </div>
+            <p id="mini-rhythm-summary" class="font-mono text-xs font-semibold text-slate-600 truncate">Every 15 min · Sleep 11:00 PM – 7:00 AM</p>
+          </div>
+          <button id="mini-edit-sleep-btn" type="button" class="spring-press shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+            <span>Edit</span>
+          </button>
+        </div>
+
+        <!-- Today's Log Card -->
+        <div class="stagger-card surface-card rounded-3xl p-5 sm:p-6 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-900">Today's Log</h3>
+              <p class="text-xs text-slate-500">Tap trash icon to undo an entry</p>
+            </div>
+            <span id="log-count-badge" class="font-mono text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200/80 px-2.5 py-1 rounded-full">0 drinks</span>
+          </div>
+
+          <div id="today-log-list" class="space-y-2.5 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: REMINDERS STUDIO ==================== -->
+    <section id="view-reminders" class="hidden space-y-5">
+
+      <!-- Master Reminders Banner Card -->
+      <div id="master-card" class="stagger-card surface-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-sky-200/70 bg-gradient-to-r from-white via-white to-sky-50/60">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-display text-lg font-extrabold text-slate-900">Smart Visual Reminders</h2>
+              <span id="master-alert-mode-badge" class="text-[11px] font-semibold text-sky-700 bg-sky-100/80 px-2.5 py-0.5 rounded-full">100% Silent</span>
+            </div>
+            <p id="master-countdown" class="font-mono tabular-nums text-xs font-semibold text-slate-600 mt-1">Active</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 self-end sm:self-center">
+          <button id="snooze-toggle-btn" type="button" class="spring-press px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-semibold transition">
+            Snooze 10m
+          </button>
+
+          <button id="test-reminder-btn" type="button" class="spring-press inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-pill transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+            <span>Test Reminder Now</span>
+          </button>
+
+          <button id="master-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle Smart Reminders" class="spring-press relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full bg-sky-600 transition-colors duration-200 p-1">
+            <span id="master-toggle-knob" class="pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-6"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reminder Controls Bento Grid -->
+      <div id="reminder-controls-wrapper" class="grid grid-cols-1 lg:grid-cols-12 gap-5 transition-opacity duration-300">
+
+        <!-- Left Column (6 cols): Custom Interval + Active Days + Tone + Desktop Behavior -->
+        <div class="lg:col-span-6 space-y-5">
+
+          <!-- 1. EXACT CUSTOM INTERVAL STUDIO (1-240 min) -->
+          <div class="stagger-card surface-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-900">Reminder Interval</h3>
+                <p class="text-xs text-slate-500">Set any exact frequency from 1 to 240 min</p>
+              </div>
+              <span id="interval-custom-badge" class="hidden text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
+                Custom
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5">
+              <button id="interval-dec-btn" type="button" class="spring-press w-11 h-11 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-slate-700 hover:text-sky-700 flex items-center justify-center shadow-sm transition" aria-label="Decrease by 1 minute">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+              </button>
+
+              <div class="flex items-baseline justify-center gap-2 flex-1">
+                <span class="text-xs font-semibold text-slate-500">Every</span>
+                <input id="interval-number-input" type="number" min="1" max="240" value="15" class="w-20 text-center bg-white border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-xl py-1 font-mono tabular-nums text-2xl font-bold text-sky-700 focus:outline-none transition" />
+                <span class="text-xs font-semibold text-slate-500">min</span>
+              </div>
+
+              <button id="interval-inc-btn" type="button" class="spring-press w-11 h-11 rounded-xl bg-white hover:bg-sky-50 border border-slate-200 text-slate-700 hover:text-sky-700 flex items-center justify-center shadow-sm transition" aria-label="Increase by 1 minute">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </div>
+
+            <div>
+              <input id="interval-slider" type="range" min="1" max="240" step="1" value="15" class="pro-slider" />
+              <div class="flex justify-between font-mono text-[10px] font-medium text-slate-400 mt-1.5">
+                <span>1m</span>
+                <span>60m</span>
+                <span>120m</span>
+                <span>180m</span>
+                <span>240m</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-5 gap-2">
+              <button data-interval="15" type="button" class="interval-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">15m</button>
+              <button data-interval="30" type="button" class="interval-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">30m</button>
+              <button data-interval="45" type="button" class="interval-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">45m</button>
+              <button data-interval="60" type="button" class="interval-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">60m</button>
+              <button data-interval="90" type="button" class="interval-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">90m</button>
+            </div>
+          </div>
+
+          <!-- 2. ACTIVE DAYS, MESSAGE TONE & DESKTOP BEHAVIOR -->
+          <div class="stagger-card surface-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-display text-sm font-bold text-slate-900">Active Days</span>
+                <span id="active-days-summary" class="text-xs font-semibold text-sky-700">Every day</span>
+              </div>
+              <div id="days-selector" class="flex items-center justify-between gap-1.5"></div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <span class="font-display text-sm font-bold text-slate-900 block">Notification Tone</span>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-tone="gentle" type="button" class="tone-btn spring-press py-2 px-3 rounded-xl text-xs font-semibold border transition">Gentle</button>
+                <button data-tone="crisp" type="button" class="tone-btn spring-press py-2 px-3 rounded-xl text-xs font-semibold border transition">Crisp</button>
+                <button data-tone="playful" type="button" class="tone-btn spring-press py-2 px-3 rounded-xl text-xs font-semibold border transition">Playful</button>
+              </div>
+              <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Overlay Prompt</span>
+                  <p id="tone-preview-text" class="text-xs font-medium text-slate-700 truncate">Time for a refreshing sip of water.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-display text-sm font-bold text-slate-900 block">Snooze Duration</span>
+                  <span class="text-[11px] text-slate-500">Default pause length when clicking Snooze</span>
+                </div>
+                <span id="snooze-duration-label" class="font-mono text-xs font-semibold text-sky-700">10m</span>
+              </div>
+              <div class="grid grid-cols-5 gap-2">
+                <button data-snooze-min="5" type="button" class="snooze-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">5m</button>
+                <button data-snooze-min="10" type="button" class="snooze-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">10m</button>
+                <button data-snooze-min="15" type="button" class="snooze-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">15m</button>
+                <button data-snooze-min="30" type="button" class="snooze-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">30m</button>
+                <button data-snooze-min="60" type="button" class="snooze-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">60m</button>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-display text-sm font-bold text-slate-900 block">Glass Display Duration</span>
+                  <span class="text-[11px] text-slate-500">How long the water glass stays on screen</span>
+                </div>
+                <span id="duration-display-label" class="font-mono text-xs font-semibold text-sky-700">60s</span>
+              </div>
+              <div class="grid grid-cols-5 gap-2">
+                <button data-duration-sec="30" type="button" class="duration-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">30s</button>
+                <button data-duration-sec="60" type="button" class="duration-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">60s</button>
+                <button data-duration-sec="90" type="button" class="duration-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">90s</button>
+                <button data-duration-sec="120" type="button" class="duration-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">120s</button>
+                <button data-duration-sec="180" type="button" class="duration-chip spring-press py-2 rounded-xl font-mono text-xs font-semibold transition">180s</button>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold text-slate-900 block">Soft Reminder Chime</span>
+                  <span class="text-[11px] text-slate-500">Play a gentle water drop chime when the glass appears</span>
+                </div>
+                <button id="toggle-sound-chime" type="button" role="switch" aria-checked="false" aria-label="Soft Reminder Chime" class="spring-press relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-slate-300 transition-colors duration-200 p-1">
+                  <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-0"></span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold text-slate-900 block">Pause in Fullscreen</span>
+                  <span class="text-[11px] text-slate-500">Skip glass overlay during games or fullscreen video</span>
+                </div>
+                <button id="toggle-fullscreen-pause" type="button" role="switch" aria-checked="true" aria-label="Pause in Fullscreen" class="spring-press relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-sky-600 transition-colors duration-200 p-1">
+                  <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-5"></span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold text-slate-900 block">Start with Windows</span>
+                  <span class="text-[11px] text-slate-500">Launch silently to tray on sign-in</span>
+                </div>
+                <button id="toggle-open-login" type="button" role="switch" aria-checked="false" aria-label="Start with Windows" class="spring-press relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-slate-300 transition-colors duration-200 p-1">
+                  <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-0"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (6 cols): Sleep Hours Studio + Interactive Schedule -->
+        <div class="lg:col-span-6 space-y-5">
+
+          <!-- 3. CUSTOMIZABLE SLEEP HOURS STUDIO -->
+          <div class="stagger-card surface-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </div>
+                <div>
+                  <h3 class="font-display text-sm font-bold text-slate-900">Sleep Hours</h3>
+                  <p id="sleep-summary-text" class="text-xs font-medium text-indigo-600">8h 0m quiet · No reminders</p>
+                </div>
+              </div>
+
+              <button id="toggle-sleep-hours" type="button" role="switch" aria-checked="true" aria-label="Toggle Sleep Hours" class="spring-press relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full bg-indigo-500 transition-colors duration-200 p-1">
+                <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-5"></span>
+              </button>
+            </div>
+
+            <div id="sleep-pickers-wrapper" class="space-y-4 transition-opacity duration-200">
+              <!-- One-Tap Sleep Presets -->
+              <div class="grid grid-cols-4 gap-1.5">
+                <button data-sleep-preset="early" data-start="22:00" data-end="06:00" type="button" class="rem-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Early Bird</button>
+                <button data-sleep-preset="standard" data-start="23:00" data-end="07:00" type="button" class="rem-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Standard</button>
+                <button data-sleep-preset="owl" data-start="01:00" data-end="09:00" type="button" class="rem-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Night Owl</button>
+                <button data-sleep-preset="custom" type="button" class="rem-sleep-preset spring-press py-1.5 px-2 rounded-xl text-[11px] font-bold border transition text-center">Custom</button>
+              </div>
+
+              <!-- Elevated Clickable Bedtime & Wake-Up Cards -->
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-2xl bg-indigo-50/40 border-2 border-indigo-200/90 hover:border-indigo-400 shadow-sm hover:shadow-md transition p-3.5 flex flex-col justify-between gap-2.5">
+                  <button type="button" data-open-sleep-modal="start" class="text-left group w-full focus:outline-none">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        Bedtime
+                      </span>
+                      <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 bg-white group-hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-md shadow-sm transition">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                        Edit
+                      </span>
+                    </div>
+                    <p id="rem-bedtime-display" class="font-mono tabular-nums text-xl font-extrabold text-slate-900 mt-1.5 group-hover:text-indigo-700 transition">11:00 PM</p>
+                    <p class="text-[10px] font-medium text-slate-400">Tap to edit</p>
+                  </button>
+                  <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-indigo-200/60">
+                    <button type="button" data-nudge-sleep="start" data-delta="-15" class="spring-press py-1.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 font-mono text-xs font-bold shadow-sm transition">-15m</button>
+                    <button type="button" data-nudge-sleep="start" data-delta="15" class="spring-press py-1.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 font-mono text-xs font-bold shadow-sm transition">+15m</button>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-amber-50/40 border-2 border-amber-200/90 hover:border-amber-400 shadow-sm hover:shadow-md transition p-3.5 flex flex-col justify-between gap-2.5">
+                  <button type="button" data-open-sleep-modal="end" class="text-left group w-full focus:outline-none">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        Wake Up
+                      </span>
+                      <span class="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-white group-hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-md shadow-sm transition">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                        Edit
+                      </span>
+                    </div>
+                    <p id="rem-wakeup-display" class="font-mono tabular-nums text-xl font-extrabold text-slate-900 mt-1.5 group-hover:text-amber-700 transition">7:00 AM</p>
+                    <p class="text-[10px] font-medium text-slate-400">Tap to edit</p>
+                  </button>
+                  <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-amber-200/60">
+                    <button type="button" data-nudge-sleep="end" data-delta="-15" class="spring-press py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-200/80 text-amber-700 font-mono text-xs font-bold shadow-sm transition">-15m</button>
+                    <button type="button" data-nudge-sleep="end" data-delta="15" class="spring-press py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-200/80 text-amber-700 font-mono text-xs font-bold shadow-sm transition">+15m</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Draggable Midnight-Centered 24-Hour Sleep Bar -->
+              <div class="pt-1">
+                <div class="flex items-center justify-between text-[11px] font-semibold mb-2">
+                  <span class="flex items-center gap-1.5 text-sky-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Active Hydration
+                  </span>
+                  <span class="flex items-center gap-1.5 text-indigo-600">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Sleep (Silenced)
+                  </span>
+                </div>
+
+                <div id="rem-sleep-bar" class="relative h-8 w-full flex items-center select-none touch-none cursor-pointer">
+                  <div class="relative h-4 w-full rounded-full bg-gradient-to-r from-sky-400 to-cyan-500 shadow-inner overflow-hidden">
+                    <div id="timeline-sleep-segments" class="absolute inset-0"></div>
+                  </div>
+                  <div id="timeline-now-marker" class="absolute top-0 bottom-0 w-0.5 bg-slate-900 z-10 pointer-events-none transition-all duration-500" style="left: 50%;">
+                    <span class="absolute -top-4 left-1/2 -translate-x-1/2 font-mono text-[9px] font-bold text-white bg-slate-900 px-1.5 py-0.5 rounded-md shadow-sm">NOW</span>
+                  </div>
+                  <button id="rem-handle-start" type="button" aria-label="Drag Bedtime" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-indigo-600 text-white border-2 border-white shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing z-20 hover:scale-110 transition-transform">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <span id="rem-tip-start" class="hidden absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-bold bg-indigo-700 text-white px-2 py-0.5 rounded-md shadow-sm">11:00 PM</span>
+                  </button>
+                  <button id="rem-handle-end" type="button" aria-label="Drag Wake Up" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-amber-500 text-white border-2 border-white shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing z-20 hover:scale-110 transition-transform">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                    <span id="rem-tip-end" class="hidden absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] font-bold bg-amber-600 text-white px-2 py-0.5 rounded-md shadow-sm">7:00 AM</span>
+                  </button>
+                </div>
+
+                <div class="flex justify-between font-mono text-[10px] font-medium text-slate-400 mt-1.5">
+                  <span>6 PM</span>
+                  <span>12 AM</span>
+                  <span>6 AM</span>
+                  <span>12 PM</span>
+                  <span>6 PM</span>
+                </div>
+
+                <p class="text-[10px] font-medium text-slate-400 text-center mt-1">Drag Moon / Sun handles or tap times to edit</p>
+
+                <div class="mt-2.5 rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2 text-center">
+                  <p id="sleep-plain-summary" class="text-[11px] font-semibold text-slate-700">Silent from 11:00 PM to 7:00 AM · 8h 00m sleep</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. INTERACTIVE UPCOMING SCHEDULE -->
+          <div class="stagger-card surface-card rounded-3xl p-5 sm:p-6 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display text-sm font-bold text-slate-900">Upcoming Schedule</h3>
+                  <span id="schedule-total-badge" class="font-mono text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">0 active</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Click any slot to mute or unmute it</p>
+              </div>
+
+              <button id="toggle-add-time-btn" type="button" aria-expanded="false" aria-controls="add-custom-time-box" class="spring-press inline-flex items-center gap-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-1.5 rounded-xl transition shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Custom Time
+              </button>
+            </div>
+
+            <!-- Custom Time Picker (No native <input type="time">) -->
+            <div id="add-custom-time-box" class="hidden space-y-2.5 bg-slate-50 border border-slate-200 p-3 rounded-2xl">
+              <div class="flex items-center gap-2">
+                <select id="custom-time-hr" aria-label="Custom reminder hour" class="bg-white rounded-xl px-2.5 py-1.5 font-mono text-xs font-bold text-slate-900 border border-slate-200 focus:outline-none focus:border-sky-500">
+                  <option value="1">01</option><option value="2" selected>02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option>
+                  <option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                </select>
+                <span class="font-mono text-xs font-bold text-slate-400">:</span>
+                <select id="custom-time-min" aria-label="Custom reminder minute" class="bg-white rounded-xl px-2.5 py-1.5 font-mono text-xs font-bold text-slate-900 border border-slate-200 focus:outline-none focus:border-sky-500">
+                  <option value="00">00</option><option value="15" selected>15</option><option value="30">30</option><option value="45">45</option>
+                </select>
+                <select id="custom-time-ampm" aria-label="Custom reminder period" class="bg-white rounded-xl px-2.5 py-1.5 font-mono text-xs font-bold text-slate-900 border border-slate-200 focus:outline-none focus:border-sky-500">
+                  <option value="AM">AM</option><option value="PM" selected>PM</option>
+                </select>
+                <button id="save-custom-time-btn" type="button" class="spring-press ml-auto px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Add</button>
+              </div>
+              <p id="custom-time-sleep-warning" class="hidden text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                This time falls inside your Sleep Hours and cannot be scheduled.
+              </p>
+            </div>
+
+            <div id="schedule-slots-grid" class="flex flex-wrap gap-2"></div>
+
+            <button id="toggle-expand-slots-btn" type="button" class="hidden w-full py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-sky-700 transition">
+              Show all slots
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: INSIGHTS & GOALS ==================== -->
+    <section id="view-insights" class="hidden space-y-5">
+
+      <!-- KPI Summary Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="stagger-card surface-card rounded-3xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-500 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-500">Current Streak</p>
+            <p id="stat-streak" class="font-display tabular-nums text-2xl font-extrabold text-slate-900">0 Days</p>
+          </div>
+        </div>
+
+        <div class="stagger-card surface-card rounded-3xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200/80 text-sky-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-500">7-Day Average</p>
+            <p id="stat-avg" class="font-display tabular-nums text-2xl font-extrabold text-slate-900">0 ml</p>
+          </div>
+        </div>
+
+        <div class="stagger-card surface-card rounded-3xl p-5 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-500">Goal Completion</p>
+            <p id="stat-rate" class="font-display tabular-nums text-2xl font-extrabold text-emerald-600">0%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Grid: 7-Day Bar Chart + Goal & Appearance Settings -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- 7-Day Bar Chart (7 cols) -->
+        <div class="lg:col-span-7 stagger-card surface-card rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="font-display text-base font-bold text-slate-900">7-Day Hydration</h3>
+              <p id="chart-selected-info" class="text-xs font-medium text-sky-700">Hover or tap a bar to inspect</p>
+            </div>
+            <span id="chart-goal-badge" class="font-mono text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">Goal: 2,500 ml</span>
+          </div>
+
+          <div class="relative h-56 pt-6 pb-7">
+            <div id="chart-goal-line" class="absolute left-0 right-0 border-t-2 border-dashed border-sky-400/70 pointer-events-none z-10 transition-all duration-300" style="bottom: 70%;">
+              <span class="absolute -top-5 right-0 font-mono text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">GOAL</span>
+            </div>
+
+            <div id="weekly-chart-bars" class="relative h-full flex items-end justify-between gap-3 z-20"></div>
+          </div>
+        </div>
+
+        <!-- Appearance, Goal & Unit Settings (5 cols) -->
+        <div class="lg:col-span-5 stagger-card surface-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
+          <!-- Profile Name -->
+          <div>
+            <label for="profile-name-input" class="font-display text-xs font-bold text-slate-900 block mb-1.5">Your Name (Optional)</label>
+            <input id="profile-name-input" type="text" maxlength="24" placeholder="Alex" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-sky-500 transition" />
+          </div>
+
+          <!-- Appearance Theme Toggle -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-900">Appearance</h3>
+              <p id="theme-status-desc" class="text-xs text-slate-500">Porcelain Light</p>
+            </div>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+              <button data-theme="system" type="button" class="theme-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-semibold transition">System</button>
+              <button data-theme="light" type="button" class="theme-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-semibold transition">Light</button>
+              <button data-theme="dark" type="button" class="theme-btn px-2.5 py-1.5 rounded-lg font-mono text-xs font-semibold transition">Dark</button>
+            </div>
+          </div>
+
+          <!-- Unit Switcher -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-900">Measurement Unit</h3>
+              <p class="text-xs text-slate-500">Updates all totals & charts</p>
+            </div>
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+              <button data-unit="ml" type="button" class="unit-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition">ml</button>
+              <button data-unit="oz" type="button" class="unit-btn px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold transition">oz</button>
+            </div>
+          </div>
+
+          <!-- Daily Goal Slider -->
+          <div class="pt-4 border-t border-slate-100 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-display text-sm font-bold text-slate-900">Daily Goal</span>
+              <span id="goal-display-badge" class="font-mono tabular-nums text-base font-bold text-sky-700">2,500 ml</span>
+            </div>
+            <input id="goal-slider" type="range" min="500" max="6000" step="100" value="2500" class="pro-slider" />
+            <div class="flex justify-between font-mono text-[10px] font-medium text-slate-400">
+              <span id="goal-min-label">500 ml</span>
+              <span id="goal-mid-label">3,250 ml</span>
+              <span id="goal-max-label">6,000 ml</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button data-goal-preset="2000" type="button" class="goal-preset-btn spring-press py-1.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-xs font-semibold text-slate-700 transition">2.0 L</button>
+              <button data-goal-preset="2500" type="button" class="goal-preset-btn spring-press py-1.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-xs font-semibold text-slate-700 transition">2.5 L</button>
+              <button data-goal-preset="3000" type="button" class="goal-preset-btn spring-press py-1.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-xs font-semibold text-slate-700 transition">3.0 L</button>
+            </div>
+          </div>
+
+          <!-- Backup & Restore -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-slate-900 block">Backup &amp; Restore</span>
+              <span class="text-[11px] text-slate-500">Export or import JSON settings &amp; history</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="export-backup-btn" type="button" class="spring-press px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-sky-700 transition">
+                Export
+              </button>
+              <button id="import-backup-btn" type="button" class="spring-press px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-sky-700 transition">
+                Import
+              </button>
+            </div>
+          </div>
+
+          <!-- Reset Today -->
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">Start fresh for today?</span>
+            <div class="flex items-center gap-2">
+              <button id="reset-today-btn" type="button" aria-expanded="false" aria-controls="reset-confirm-actions" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
+                Reset Today's Log
+              </button>
+              <div id="reset-confirm-actions" class="hidden flex items-center gap-2">
+                <button id="confirm-reset-btn" type="button" class="spring-press px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-bold text-rose-600 transition">
+                  Confirm Reset
+                </button>
+                <button id="cancel-reset-btn" type="button" class="spring-press px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-semibold text-slate-600 transition">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MOBILE FLOATING BOTTOM NAVIGATION ==================== -->
+  <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-4 left-4 right-4 z-30 glass-light rounded-2xl p-1.5 shadow-float flex items-center justify-around">
+    <button data-nav="today" type="button" class="mobile-nav-btn flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-xs font-semibold transition">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+      <span>Today</span>
+    </button>
+    <button data-nav="reminders" type="button" class="mobile-nav-btn flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-xs font-semibold transition">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Reminders</span>
+    </button>
+    <button data-nav="insights" type="button" class="mobile-nav-btn flex-1 flex flex-col items-center gap-1 py-2 rounded-xl text-xs font-semibold transition">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <span>Insights</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./src/dashboard.ts"></script>
+</body>
+</html>

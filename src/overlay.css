@@ -1,0 +1,183 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+}
+
+#webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.reminder-pill {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 172px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(8, 22, 38, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 32px rgba(2, 10, 22, 0.42);
+  color: #edf7ff;
+  pointer-events: auto;
+  transform: translate(-100%, -100%);
+  opacity: 1;
+  transition:
+    opacity 0.35s ease 0.38s,
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
+}
+
+.reminder-pill.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-100%, calc(-100% + 10px));
+  transition:
+    opacity 0.25s ease 0s,
+    transform 0.25s ease 0s;
+}
+
+.reminder-pill.light-theme {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(14, 165, 233, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 30px rgba(15, 23, 42, 0.14);
+  color: #0F172A;
+}
+
+.reminder-pill.light-theme .pill-text {
+  color: #0F172A;
+}
+
+.reminder-pill.light-theme .pill-timer {
+  color: #0284C7;
+}
+
+.reminder-pill.light-theme .pill-btn-dismiss {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #475569;
+}
+
+.pill-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  flex-shrink: 0;
+}
+
+.pill-text {
+  font-weight: 600;
+  color: #e2f2ff;
+  white-space: nowrap;
+}
+
+.pill-timer {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+}
+
+.pill-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.pill-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.pill-model-status {
+  font-size: 10.5px;
+  color: #7dd3fc;
+  opacity: 0.9;
+}
+
+.pill-model-status.hidden {
+  display: none;
+}
+
+.reminder-pill.light-theme .pill-model-status {
+  color: #0369a1;
+}
+
+.pill-btn-snooze {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  color: #bae6fd;
+  padding: 5px 8px;
+}
+
+.pill-btn-snooze:hover {
+  background: rgba(56, 189, 248, 0.24);
+  color: #ffffff;
+}
+
+.reminder-pill.light-theme .pill-btn-snooze {
+  background: rgba(14, 165, 233, 0.1);
+  border-color: rgba(14, 165, 233, 0.24);
+  color: #0369a1;
+}
+
+.pill-btn-drink {
+  flex: 1;
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  color: #031525;
+}
+
+.pill-btn-drink:hover {
+  filter: brightness(1.08);
+}
+
+.pill-btn-dismiss {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  padding: 5px 9px;
+}
+
+.pill-btn-dismiss:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}

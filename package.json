@@ -1,0 +1,54 @@
+{
+  "name": "hydro-buddy",
+  "version": "1.0.0",
+  "description": "Smart desktop hydration reminder with 3D crystal water glass overlay",
+  "author": "Hydro-Buddy",
+  "license": "MIT",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "dev:electron": "node scripts/dev.mjs",
+    "build": "node -e \"require('fs').rmSync('dist-electron',{recursive:true,force:true})\" && vite build && tsc -p tsconfig.electron.json",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "node -e \"require('fs').rmSync('dist-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js",
+    "package:win": "npm run build && electron-builder --win",
+    "package:win:dir": "npm run build && electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.hydrobuddy.desktop",
+    "productName": "Hydro-Buddy",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/three": "^0.170.0",
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0",
+    "three": "^0.170.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}
