@@ -11,6 +11,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-3D%20Glass-0EA5E9?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Offline](https://img.shields.io/badge/Network-100%25%20Offline-10B981?style=for-the-badge)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy#-100-offline--privacy-architecture)
 [![CI](https://img.shields.io/github/actions/workflow/status/kamepalliakhilesh-cpu/Hydro-Buddy/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/actions)
+[![AlternativeTo](https://img.shields.io/badge/AlternativeTo-Listed-0083FF?style=for-the-badge&logo=alternativeto&logoColor=white)](https://alternativeto.net/software/hydro-buddy/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
 
 <br />
