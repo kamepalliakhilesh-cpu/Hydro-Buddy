@@ -49,7 +49,7 @@ import {
   validateSettingsPatch,
   validateSnoozeMinutes,
 } from './validation';
-import { queryForegroundWindow } from './win32';
+import { disposeWin32Worker, queryForegroundWindow } from './win32';
 
 const isDev = Boolean(!app.isPackaged && process.env.VITE_DEV_SERVER_URL);
 const DEV_URL = process.env.VITE_DEV_SERVER_URL ?? 'http://localhost:5173';
@@ -76,6 +76,7 @@ let activeOverlayDisplayId: number | null = null;
 let lastFullscreenCheckAt = 0;
 let lastTickAt = Date.now();
 let dataRevision = 1;
+let lastOverlayBroadcastState: ReminderState | null = null;
 
 function bumpDataRevision(): void {
   dataRevision += 1;
@@ -239,6 +240,20 @@ function getActiveOverlayDisplay(): Electron.Display {
   }
 }
 
+function getOverlayStripBounds(display: Electron.Display): Electron.Rectangle {
+  const rightInset = Math.max(
+    0,
+    display.bounds.x + display.bounds.width - (display.workArea.x + display.workArea.width),
+  );
+  const width = Math.min(display.bounds.width, Math.max(460, rightInset + 460));
+  return {
+    x: display.bounds.x + display.bounds.width - width,
+    y: display.bounds.y,
+    width,
+    height: display.bounds.height,
+  };
+}
+
 function getOverlayPayload(): OverlayStatePayload {
   const display = getActiveOverlayDisplay();
   return {
@@ -254,6 +269,7 @@ function getOverlayPayload(): OverlayStatePayload {
     soundEnabled: storeData.settings.soundEnabled,
     workArea: display.workArea,
     screenBounds: display.bounds,
+    windowBounds: getOverlayStripBounds(display),
     secondsRemaining,
     isExiting,
   };
@@ -276,11 +292,14 @@ function getDashboardPayload(): DashboardStatePayload {
 }
 
 function broadcastState(): void {
-  if (dashboardWin && !dashboardWin.isDestroyed()) {
+  if (dashboardWin && !dashboardWin.isDestroyed() && dashboardWin.isVisible()) {
     dashboardWin.webContents.send('dashboard:state', getDashboardPayload());
   }
   if (overlayWin && !overlayWin.isDestroyed()) {
-    overlayWin.webContents.send('overlay:state', getOverlayPayload());
+    if (currentState !== 'idle' || lastOverlayBroadcastState !== 'idle') {
+      lastOverlayBroadcastState = currentState;
+      overlayWin.webContents.send('overlay:state', getOverlayPayload());
+    }
   }
 }
 
@@ -291,7 +310,7 @@ function syncOverlayVisibility(): void {
     overlayWin.hide();
   } else {
     const display = getActiveOverlayDisplay();
-    overlayWin.setBounds(display.bounds);
+    overlayWin.setBounds(getOverlayStripBounds(display));
     overlayWin.setIgnoreMouseEvents(true, { forward: true });
     overlayWin.showInactive();
     overlayWin.setAlwaysOnTop(true, 'screen-saver');
@@ -337,6 +356,7 @@ function transitionTo(
   syncOverlayVisibility();
   broadcastState();
   updateTrayMenu();
+  scheduleNextTick();
 }
 
 function beginExitToIdle(): void {
@@ -381,6 +401,7 @@ function logIntakeMl(ml: number, label: string): void {
     refreshIdleSchedule();
     broadcastState();
     updateTrayMenu();
+    scheduleNextTick();
   }
 }
 
@@ -399,6 +420,7 @@ function activateSnooze(minutes = storeData.settings.snoozeMinutes): void {
     refreshIdleSchedule();
     broadcastState();
     updateTrayMenu();
+    scheduleNextTick();
   }
 }
 
@@ -410,6 +432,7 @@ function disableSnooze(): void {
   refreshIdleSchedule();
   broadcastState();
   updateTrayMenu();
+  scheduleNextTick();
 }
 
 async function tick(): Promise<void> {
@@ -537,10 +560,20 @@ async function tick(): Promise<void> {
   }
 }
 
+function isDashboardVisible(): boolean {
+  return Boolean(dashboardWin && !dashboardWin.isDestroyed() && dashboardWin.isVisible());
+}
+
 function scheduleNextTick(): void {
   if (isQuitting) return;
   if (tickTimer) clearTimeout(tickTimer);
-  const delay = Math.max(60, 1000 - (Date.now() % 1000) + 15);
+  let delay: number;
+  if (currentState === 'remind' || deferredDueSlotKey !== null || isDashboardVisible()) {
+    delay = Math.max(60, 1000 - (Date.now() % 1000) + 15);
+  } else {
+    const targetMs = secondsRemaining > 0 ? secondsRemaining * 1000 + 25 : 60_000;
+    delay = Math.max(1000, Math.min(60_000, targetMs));
+  }
   tickTimer = setTimeout(() => {
     void tick().finally(() => {
       scheduleNextTick();
@@ -596,21 +629,27 @@ function createDashboardWindow(): void {
     dashboardWin.loadFile(path.join(__dirname, '../dist/index.html'));
   }
 
-  dashboardWin.on('close', (e) => {
-    if (!isQuitting) {
-      e.preventDefault();
-      dashboardWin?.hide();
-    }
+  dashboardWin.on('hide', () => {
+    scheduleNextTick();
+  });
+
+  dashboardWin.on('show', () => {
+    scheduleNextTick();
+  });
+
+  dashboardWin.on('closed', () => {
+    dashboardWin = null;
+    scheduleNextTick();
   });
 }
 
 function createOverlayWindow(): void {
-  const display = screen.getPrimaryDisplay();
+  const bounds = getOverlayStripBounds(screen.getPrimaryDisplay());
   overlayWin = new BrowserWindow({
-    x: display.bounds.x,
-    y: display.bounds.y,
-    width: display.bounds.width,
-    height: display.bounds.height,
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
     transparent: true,
     frame: false,
     alwaysOnTop: true,
@@ -698,6 +737,7 @@ function applySettingsPatch(validated: Partial<AppSettings>): void {
   if (trayChanged) {
     updateTrayMenu();
   }
+  scheduleNextTick();
 }
 
 function showDashboardWindow(): void {
@@ -708,6 +748,9 @@ function showDashboardWindow(): void {
   if (dashboardWin.isMinimized()) dashboardWin.restore();
   if (!dashboardWin.isVisible()) dashboardWin.show();
   dashboardWin.focus();
+  if (currentState === 'idle') refreshIdleSchedule();
+  broadcastState();
+  scheduleNextTick();
 }
 
 function updateTrayMenu(): void {
@@ -846,6 +889,7 @@ async function handleImportBackup(): Promise<BackupActionResult> {
     }
     broadcastState();
     updateTrayMenu();
+    scheduleNextTick();
 
     return {
       ok: true,
@@ -1012,7 +1056,7 @@ if (!gotSingleInstanceLock) {
 
     const refreshDisplayBounds = (): void => {
       if (overlayWin && !overlayWin.isDestroyed()) {
-        overlayWin.setBounds(getActiveOverlayDisplay().bounds);
+        overlayWin.setBounds(getOverlayStripBounds(getActiveOverlayDisplay()));
       }
       broadcastState();
     };
@@ -1034,10 +1078,14 @@ if (!gotSingleInstanceLock) {
     });
 
     powerMonitor.on('resume', () => {
-      void tick();
+      void tick().finally(() => {
+        scheduleNextTick();
+      });
     });
     powerMonitor.on('unlock-screen', () => {
-      void tick();
+      void tick().finally(() => {
+        scheduleNextTick();
+      });
     });
 
     registerIpc();
@@ -1056,6 +1104,10 @@ if (!gotSingleInstanceLock) {
     scheduleNextTick();
   });
 
+  app.on('window-all-closed', () => {
+    // Keep Hydro-Buddy running in the tray when the dashboard window is closed
+  });
+
   app.on('before-quit', () => {
     isQuitting = true;
     if (tickTimer) {
@@ -1066,5 +1118,6 @@ if (!gotSingleInstanceLock) {
       clearTimeout(exitTimer);
       exitTimer = null;
     }
+    disposeWin32Worker();
   });
 }

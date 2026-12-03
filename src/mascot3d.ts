@@ -119,7 +119,7 @@ export class WaterGlassScene {
       canvas,
       alpha: true,
       antialias: true,
-      powerPreference: 'high-performance',
+      powerPreference: 'low-power',
       premultipliedAlpha: true,
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -985,8 +985,14 @@ export class WaterGlassScene {
   }
 
   private screenPointToWorldAtZeroZ(screenX: number, screenY: number): THREE.Vector3 {
-    const ndcX = (screenX / window.innerWidth) * 2 - 1;
-    const ndcY = -(screenY / window.innerHeight) * 2 + 1;
+    const sb = this.payload?.screenBounds;
+    const wb = this.payload?.windowBounds;
+    const localX = sb && wb ? screenX - (wb.x - sb.x) : screenX;
+    const localY = sb && wb ? screenY - (wb.y - sb.y) : screenY;
+    const w = wb?.width ?? window.innerWidth;
+    const h = wb?.height ?? window.innerHeight;
+    const ndcX = (localX / Math.max(1, w)) * 2 - 1;
+    const ndcY = -(localY / Math.max(1, h)) * 2 + 1;
     const vec = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(this.camera);
     const dir = vec.sub(this.camera.position).normalize();
     const t = -this.camera.position.z / dir.z;
@@ -1006,6 +1012,15 @@ export class WaterGlassScene {
       width: window.innerWidth,
       height: window.innerHeight,
     };
+    const wb = this.payload?.windowBounds ?? sb;
+    this.camera.aspect = sb.width / Math.max(1, sb.height);
+    if (wb.width !== sb.width || wb.height !== sb.height || wb.x !== sb.x || wb.y !== sb.y) {
+      this.camera.setViewOffset(sb.width, sb.height, wb.x - sb.x, wb.y - sb.y, wb.width, wb.height);
+    } else {
+      this.camera.clearViewOffset();
+    }
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
 
     const anchorScreenX = wa.x - sb.x + wa.width - 78;
     const anchorScreenY = wa.y - sb.y + wa.height - 14;
@@ -1187,6 +1202,7 @@ export class WaterGlassScene {
   }
 
   private startExitAnimation(): void {
+    this.pendingStartRemind = false;
     if (this.currentPhase === 'hidden' || this.currentPhase === 'exiting') return;
     this.currentPhase = 'exiting';
     this.targetFade = 0.0;
@@ -1204,6 +1220,7 @@ export class WaterGlassScene {
   }
 
   private hideImmediately(): void {
+    const wasHidden = this.currentPhase === 'hidden' && !this.pendingStartRemind;
     this.pendingStartRemind = false;
     this.currentPhase = 'hidden';
     this.targetFade = 0.0;
@@ -1218,17 +1235,22 @@ export class WaterGlassScene {
     this.activeAction = null;
     this.activeClip = null;
     this.stopAnimating();
-    this.renderer.render(this.scene, this.camera);
+    if (!wasHidden) {
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   public setState(payload: OverlayStatePayload): void {
     this.payload = payload;
-    this.updatePlacement();
 
     if (payload.state === 'idle') {
-      this.hideImmediately();
+      if (this.currentPhase !== 'hidden' || this.pendingStartRemind) {
+        this.hideImmediately();
+      }
       return;
     }
+
+    this.updatePlacement();
 
     if (payload.isExiting) {
       this.startExitAnimation();
@@ -1268,9 +1290,6 @@ export class WaterGlassScene {
   };
 
   private handleResize = (): void => {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
-    this.camera.updateProjectionMatrix();
-    this.camera.updateMatrixWorld();
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.updatePlacement();
     if (this.currentPhase === 'hidden') {

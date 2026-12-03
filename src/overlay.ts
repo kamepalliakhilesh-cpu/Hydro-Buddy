@@ -80,10 +80,10 @@ function updatePill(payload: OverlayStatePayload): void {
   }
 
   const wa = payload.workArea;
-  const sb = payload.screenBounds;
-  const rawLeft = wa.x - sb.x + wa.width - 148;
-  const left = Math.max(200, Math.min(sb.width - 12, rawLeft));
-  const top = Math.max(80, Math.min(sb.height - 12, wa.y - sb.y + wa.height - 16));
+  const wb = payload.windowBounds ?? payload.screenBounds;
+  const rawLeft = wa.x - wb.x + wa.width - 148;
+  const left = Math.max(200, Math.min(wb.width - 12, rawLeft));
+  const top = Math.max(80, Math.min(wb.height - 12, wa.y - wb.y + wa.height - 16));
   reminderPill.style.left = `${left}px`;
   reminderPill.style.top = `${top}px`;
 

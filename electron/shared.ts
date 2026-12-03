@@ -99,6 +99,7 @@ export interface OverlayStatePayload {
   soundEnabled: boolean;
   workArea: { x: number; y: number; width: number; height: number };
   screenBounds: { x: number; y: number; width: number; height: number };
+  windowBounds?: { x: number; y: number; width: number; height: number };
   secondsRemaining: number;
   isExiting: boolean;
 }

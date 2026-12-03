@@ -74,6 +74,7 @@ Most desktop reminder apps blast jarring notification sounds, pull remote fonts/
 - **Fullscreen-Aware Deferral:** Detects Win32 foreground fullscreen apps (including borderless maximized games/video players) via [`electron/win32.ts`](electron/win32.ts), pauses reminders cleanly, and resumes right when you exit fullscreen.
 - **Midnight-Centered Sleep Protection:** Drag Moon/Sun handles across a `6 PM → 12 AM → 6 AM → 12 PM → 6 PM` timeline, tap `-15m`/`+15m` nudges, or use the Sleep Schedule Editor modal so nights stay undisturbed.
 - **Zero Account, Zero Telemetry, Zero Internet:** Runs 100% locally with strict CSP + Chromium request blocking and atomic JSON persistence (`hydro-buddy.json` + automatic `.bak` recovery).
+- **Featherweight Tray & GPU Footprint:** Renders the 3D overlay in a compact right-edge strip window (`low-power` WebGL + `setViewOffset`), sleeps on coarse idle timers, frees dashboard renderer RAM when closed to tray, and reuses a cached Win32 helper for fullscreen checks.
 
 ---
 
@@ -145,6 +146,20 @@ Most desktop reminder apps blast jarring notification sounds, pull remote fonts/
 3. **Resilient Atomic Persistence ([`electron/persistence.ts`](electron/persistence.ts)):**
    - Saves write atomically to a `.tmp` file (`fsync`) and rename over `hydro-buddy.json` while keeping a verified `.bak` snapshot.
    - Corrupted files are preserved alongside `.corrupt-*` forensic copies rather than silently wiped, and users can export/import full JSON backups anytime from **Insights → Backup & Restore**.
+
+</details>
+
+---
+
+## ⚡ Resource & Battery Efficiency
+
+<details>
+<summary><b>Click to inspect how Hydro-Buddy stays lightweight in the background</b></summary>
+
+1. **Right-Edge Strip Overlay ([`electron/main.ts`](electron/main.ts), [`src/mascot3d.ts`](src/mascot3d.ts), [`src/overlay.ts`](src/overlay.ts)):** Sizes `overlayWin` to a compact right-edge strip instead of spanning the whole monitor, and applies `camera.setViewOffset(...)` to preserve identical 3D perspective, lighting, and shadow projection while shrinking transparent compositor and WebGL framebuffer area.
+2. **Laptop-Friendly GPU & Zero Idle Renders ([`src/mascot3d.ts`](src/mascot3d.ts)):** Requests `powerPreference: 'low-power'` so laptops don't wake discrete GPUs, skips redundant `'idle'` IPC updates, and suppresses repeated hidden WebGL draws.
+3. **Coarse Idle Scheduler & Close-to-Tray Teardown ([`electron/main.ts`](electron/main.ts)):** Uses coarse (`<= 60s`) sleep deadlines while idle in the tray instead of waking every second, and destroys `dashboardWin` on close so dashboard Chromium memory is released until reopened from the tray.
+4. **Cached Win32 Fullscreen Helper ([`electron/win32.ts`](electron/win32.ts)):** Reuses one headless PowerShell Win32 worker across fullscreen checks instead of spawning and compiling C# every 2.5 seconds, then auto-terminates after 30 seconds of inactivity.
 
 </details>
 
