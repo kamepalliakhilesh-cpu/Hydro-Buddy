@@ -16,11 +16,11 @@
 <br />
 
 <p>
-  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Setup-1.0.0.exe">
-    <img src="https://img.shields.io/badge/Download%20for%20Windows-Setup%20Installer%20(v1.0.0)-0284C7?style=for-the-badge&logo=windows&logoColor=white" alt="Download Hydro-Buddy Setup Installer for Windows" height="38" />
+  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Setup-1.0.1.exe">
+    <img src="https://img.shields.io/badge/Download%20for%20Windows-Setup%20Installer%20(v1.0.1)-0284C7?style=for-the-badge&logo=windows&logoColor=white" alt="Download Hydro-Buddy Setup Installer for Windows" height="38" />
   </a>
   &nbsp;
-  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Portable-1.0.0.exe">
+  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Portable-1.0.1.exe">
     <img src="https://img.shields.io/badge/Download%20Portable-.exe%20(No%20Install)-0EA5E9?style=for-the-badge" alt="Download Hydro-Buddy Portable Executable" height="38" />
   </a>
 </p>
@@ -184,22 +184,22 @@ Most desktop reminder apps blast jarring notification sounds, pull remote fonts/
 
 ## 📥 Download & Install
 
-Click either button below to download **Hydro-Buddy v1.0.0** for **Windows 10 / Windows 11 (x64)** directly, or browse the [**Latest GitHub Release**](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest):
+Click either button below to download **Hydro-Buddy v1.0.1** for **Windows 10 / Windows 11 (x64)** directly, or browse the [**Latest GitHub Release**](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest):
 
 <p>
-  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Setup-1.0.0.exe">
-    <img src="https://img.shields.io/badge/Download%20Setup%20Installer-Hydro--Buddy--Setup--1.0.0.exe-0284C7?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
+  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Setup-1.0.1.exe">
+    <img src="https://img.shields.io/badge/Download%20Setup%20Installer-Hydro--Buddy--Setup--1.0.1.exe-0284C7?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer" />
   </a>
   &nbsp;
-  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Portable-1.0.0.exe">
-    <img src="https://img.shields.io/badge/Download%20Portable-Hydro--Buddy--Portable--1.0.0.exe-0EA5E9?style=for-the-badge" alt="Download Portable Executable" />
+  <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Portable-1.0.1.exe">
+    <img src="https://img.shields.io/badge/Download%20Portable-Hydro--Buddy--Portable--1.0.1.exe-0EA5E9?style=for-the-badge" alt="Download Portable Executable" />
   </a>
 </p>
 
 | Package | File | Best For | Direct Download |
 |---|---|---|---|
-| **Windows Installer (NSIS)** | `Hydro-Buddy-Setup-1.0.0.exe` | Standard installation with Desktop & Start Menu shortcuts and Windows startup toggle | [**Download Setup** (`v1.0.0`)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Setup-1.0.0.exe) |
-| **Portable Executable** | `Hydro-Buddy-Portable-1.0.0.exe` | Running directly without installing | [**Download Portable** (`v1.0.0`)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Portable-1.0.0.exe) |
+| **Windows Installer (NSIS)** | `Hydro-Buddy-Setup-1.0.1.exe` | Standard installation with Desktop & Start Menu shortcuts and Windows startup toggle | [**Download Setup** (`v1.0.1`)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Setup-1.0.1.exe) |
+| **Portable Executable** | `Hydro-Buddy-Portable-1.0.1.exe` | Running directly without installing | [**Download Portable** (`v1.0.1`)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Portable-1.0.1.exe) |
 
 > [!NOTE]
 > Community-built releases are currently **unsigned** (`NotSigned`). Windows Defender SmartScreen may show a **"Windows protected your PC"** prompt on first launch — click **More info → Run anyway**, or build directly from source below. If you fork this repo for public release with a code-signing certificate, configure `CSC_LINK` and `CSC_KEY_PASSWORD` for `electron-builder`.
