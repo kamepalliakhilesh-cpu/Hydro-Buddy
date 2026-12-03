@@ -11,7 +11,6 @@
 [![Three.js](https://img.shields.io/badge/Three.js-3D%20Glass-0EA5E9?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Offline](https://img.shields.io/badge/Network-100%25%20Offline-10B981?style=for-the-badge)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy#-100-offline--privacy-architecture)
 [![CI](https://img.shields.io/github/actions/workflow/status/kamepalliakhilesh-cpu/Hydro-Buddy/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/actions)
-[![AlternativeTo](https://img.shields.io/badge/AlternativeTo-Listed-0083FF?style=for-the-badge&logo=alternativeto&logoColor=white)](https://alternativeto.net/software/hydro-buddy/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge)](LICENSE)
 
 <br />
@@ -23,6 +22,15 @@
   &nbsp;
   <a href="https://github.com/kamepalliakhilesh-cpu/Hydro-Buddy/releases/latest/download/Hydro-Buddy-Portable-1.0.0.exe">
     <img src="https://img.shields.io/badge/Download%20Portable-.exe%20(No%20Install)-0EA5E9?style=for-the-badge" alt="Download Hydro-Buddy Portable Executable" height="38" />
+  </a>
+</p>
+
+<p>
+  <a href="https://alternativeto.net/software/hydro-buddy/about/?utm_source=badge&utm_medium=referral" target="_blank">
+    <img src="https://alternativeto.net/static/badges/badge-compact-color.svg"
+         alt="Hydro-Buddy | AlternativeTo"
+         width="244" height="79"
+         style="width: 244px; height: 79px;" />
   </a>
 </p>
 
