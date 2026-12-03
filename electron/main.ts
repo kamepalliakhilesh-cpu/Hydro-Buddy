@@ -9,6 +9,7 @@ import {
   powerMonitor,
   screen,
   session,
+  shell,
   Tray,
 } from 'electron';
 import * as fs from 'fs';
@@ -22,6 +23,7 @@ import {
   OverlayStatePayload,
   ReminderState,
   ThemeMode,
+  UpdateAvailableInfo,
 } from './shared';
 import {
   evaluateIdleSchedule,
@@ -50,6 +52,11 @@ import {
   validateSnoozeMinutes,
 } from './validation';
 import { disposeWin32Worker, queryForegroundWindow } from './win32';
+import {
+  checkLatestGithubRelease,
+  GITHUB_RELEASES_PAGE,
+  isValidReleaseUrl,
+} from './updater';
 
 const isDev = Boolean(!app.isPackaged && process.env.VITE_DEV_SERVER_URL);
 const DEV_URL = process.env.VITE_DEV_SERVER_URL ?? 'http://localhost:5173';
@@ -77,6 +84,7 @@ let lastFullscreenCheckAt = 0;
 let lastTickAt = Date.now();
 let dataRevision = 1;
 let lastOverlayBroadcastState: ReminderState | null = null;
+let availableUpdate: UpdateAvailableInfo | null = null;
 
 function bumpDataRevision(): void {
   dataRevision += 1;
@@ -288,6 +296,7 @@ function getDashboardPayload(): DashboardStatePayload {
     shouldUseDarkColors: nativeTheme.shouldUseDarkColors,
     dataRevision,
     storageWarning: getStorageWarning(),
+    availableUpdate,
   };
 }
 
@@ -969,6 +978,12 @@ function registerIpc(): void {
     broadcastState();
   });
 
+  ipcMain.handle('dashboard:open-release', async () => {
+    const target = availableUpdate?.releaseUrl;
+    const url = target && isValidReleaseUrl(target) ? target : GITHUB_RELEASES_PAGE;
+    await shell.openExternal(url);
+  });
+
   ipcMain.handle('overlay:get-state', () => getOverlayPayload());
 
   ipcMain.on('overlay:respond', (_e, rawAction: unknown) => {
@@ -1102,6 +1117,13 @@ if (!gotSingleInstanceLock) {
     }
 
     scheduleNextTick();
+
+    void checkLatestGithubRelease(app.getVersion()).then((info) => {
+      if (!info || isQuitting) return;
+      availableUpdate = info;
+      bumpDataRevision();
+      broadcastState();
+    });
   });
 
   app.on('window-all-closed', () => {

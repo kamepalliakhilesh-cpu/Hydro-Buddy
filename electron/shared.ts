@@ -104,6 +104,11 @@ export interface OverlayStatePayload {
   isExiting: boolean;
 }
 
+export interface UpdateAvailableInfo {
+  version: string;
+  releaseUrl: string;
+}
+
 export interface DashboardStatePayload {
   state: ReminderState;
   settings: AppSettings;
@@ -116,6 +121,7 @@ export interface DashboardStatePayload {
   shouldUseDarkColors: boolean;
   dataRevision: number;
   storageWarning: string | null;
+  availableUpdate?: UpdateAvailableInfo | null;
 }
 
 export interface BackupActionResult {

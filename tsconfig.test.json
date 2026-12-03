@@ -12,5 +12,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["electron/shared.ts", "electron/schedule.ts", "electron/validation.ts", "electron/persistence.ts", "tests/**/*.ts"]
+  "include": ["electron/shared.ts", "electron/schedule.ts", "electron/validation.ts", "electron/persistence.ts", "electron/updater.ts", "tests/**/*.ts"]
 }

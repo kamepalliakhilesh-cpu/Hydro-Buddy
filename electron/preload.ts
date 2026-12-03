@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('hydroApi', {
   exportBackup: (): Promise<BackupActionResult> => ipcRenderer.invoke('dashboard:export-backup'),
   importBackup: (): Promise<BackupActionResult> => ipcRenderer.invoke('dashboard:import-backup'),
   dismissStorageWarning: (): Promise<void> => ipcRenderer.invoke('dashboard:dismiss-storage-warning'),
+  openUpdateRelease: (): Promise<void> => ipcRenderer.invoke('dashboard:open-release'),
   onDashboardUpdate: (cb: (payload: DashboardStatePayload) => void) => {
     const handler = (_: unknown, payload: DashboardStatePayload) => cb(payload);
     ipcRenderer.on('dashboard:state', handler);

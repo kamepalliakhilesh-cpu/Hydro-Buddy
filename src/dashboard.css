@@ -196,6 +196,10 @@ html.dark .text-amber-700 {
   color: #FCD34D;
 }
 
+html.dark .text-emerald-600 {
+  color: #34D399;
+}
+
 html.dark .bg-white,
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/80,

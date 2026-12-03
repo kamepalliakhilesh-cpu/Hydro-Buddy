@@ -18,6 +18,7 @@ export interface HydroApi {
   exportBackup: () => Promise<BackupActionResult>;
   importBackup: () => Promise<BackupActionResult>;
   dismissStorageWarning: () => Promise<void>;
+  openUpdateRelease: () => Promise<void>;
   onDashboardUpdate: (cb: (payload: DashboardStatePayload) => void) => () => void;
 
   getOverlayState: () => Promise<OverlayStatePayload>;

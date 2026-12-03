@@ -6,6 +6,7 @@ import type {
   MessageTone,
   ReminderState,
   ThemeMode,
+  UpdateAvailableInfo,
   VolumeUnit,
 } from '../electron/shared';
 import {
@@ -40,6 +41,7 @@ interface UiState {
   overlayState: ReminderState;
   secondsRemaining: number;
   nextSlotTime: string | null;
+  availableUpdate: UpdateAvailableInfo | null;
   reminders: {
     enabled: boolean;
     intervalMin: number;
@@ -135,6 +137,7 @@ function makeInitialUiState(): UiState {
     overlayState: 'idle',
     secondsRemaining: DEFAULT_SETTINGS.intervalMinutes * 60,
     nextSlotTime: null,
+    availableUpdate: null,
     reminders: {
       enabled: DEFAULT_SETTINGS.remindersEnabled,
       intervalMin: DEFAULT_SETTINGS.intervalMinutes,
@@ -170,6 +173,9 @@ function applyPayload(payload: DashboardStatePayload): void {
   state.overlayState = payload.state;
   state.secondsRemaining = payload.secondsRemaining;
   state.nextSlotTime = payload.nextSlotTime;
+  if (payload.availableUpdate !== undefined) {
+    state.availableUpdate = payload.availableUpdate;
+  }
   state.onboardingCompleted = s.onboardingCompleted;
   state.userName =
     pendingDebouncedPatch.userName !== undefined ? state.userName : s.userName;
@@ -1816,9 +1822,26 @@ function renderInsightsView(animateBars = false): void {
   document.getElementById('goal-max-label')!.textContent = formatVol(MAX_DAILY_GOAL_ML);
 }
 
+function renderUpdateBadge(): void {
+  const badge = document.getElementById('header-update-badge');
+  const label = document.getElementById('header-update-label');
+  if (!badge || !label) return;
+  const update = state.availableUpdate;
+  if (update) {
+    label.textContent = `Update v${update.version}`;
+    badge.title = `Hydro-Buddy v${update.version} is available on GitHub Releases`;
+    badge.classList.remove('hidden');
+    badge.classList.add('inline-flex');
+  } else {
+    badge.classList.add('hidden');
+    badge.classList.remove('inline-flex');
+  }
+}
+
 function renderAll(animateCounters = false): void {
   applyDocumentTheme();
   renderNavigation(false);
+  renderUpdateBadge();
   renderTodayView(animateCounters);
   renderRemindersView();
   renderInsightsView(false);
@@ -2082,6 +2105,13 @@ function bindEvents(): void {
     state.activeView = 'reminders';
     persistActiveTab();
     renderNavigation(true);
+  });
+
+  document.getElementById('header-update-badge')?.addEventListener('click', () => {
+    const currentApi = getApi();
+    if (currentApi) {
+      void currentApi.openUpdateRelease();
+    }
   });
 
   document.querySelectorAll<HTMLButtonElement>('.theme-cycle-btn').forEach((btn) => {
